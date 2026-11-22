@@ -1583,8 +1583,6 @@ void CrossPointWebServer::handleGetSettings() const {
   // Pass the SD font registry so the fontFamily setting's enumStringValues
   // includes SD-resident families — otherwise the web API only exposes the
   // three built-in fonts.
-  std::vector<DictionaryEntry> dictionaries;
-  DictionaryRegistry::discover(dictionaries);
   // ?keys=a,b returns only those settings, so a plugin need not read the whole list.
   const String keys = server->arg("keys");
   const auto wants = [&keys](const char* key) { return key && (keys.isEmpty() || listContainsKey(keys, key)); };
@@ -1599,7 +1597,7 @@ void CrossPointWebServer::handleGetSettings() const {
 
   // One entry at a time: building the whole list first can exhaust the heap
   // right after a plugin relay.
-  forEachSetting(&sdFontSystem.registry(), &dictionaries, wants, [&](const SettingInfo& s) {
+  forEachSetting(&sdFontSystem.registry(), nullptr, wants, [&](const SettingInfo& s) {
     if (s.webHidden) return;
 
     doc.clear();
@@ -1700,9 +1698,8 @@ void CrossPointWebServer::handlePostSettings() {
     return;
   }
 
-  std::vector<DictionaryEntry> dictionaries;
-  DictionaryRegistry::discover(dictionaries);
-  const auto& settings = getSettingsList(&sdFontSystem.registry(), &dictionaries);
+  const auto& settings = getSettingsList(&sdFontSystem.registry(), nullptr);
+  int applied = 0;
 
   // Checked before any setting changes: the copy into a fixed buffer would silently cut a
   // long value, or one with an embedded NUL.

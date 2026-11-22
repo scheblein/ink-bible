@@ -375,180 +375,6 @@ static bool loadSleepFrameBuffer() {
   return true;
 }
 
-// Set while a sleep is in progress once its WiFi join has failed.
-static bool sleepJoinFailed = false;
-
-// The saved networks to try at sleep, best first, at most two. One saved
-// network is tried directly. With several, a scan finds which are in range:
-// the last-used one comes first, then the strongest. The scan costs a few
-// seconds but avoids waiting out the join deadline on a network that is not there.
-static std::vector<WifiCredential> pickSleepNetworks() {
-  std::vector<WifiCredential> picked;
-  if (WIFI_STORE.getCredentialCount() <= 1) {
-    if (auto only = WIFI_STORE.getCredentialAt(0)) picked.push_back(std::move(*only));
-    return picked;
-  }
-  const std::string last = WIFI_STORE.getLastConnectedSsid();
-  std::vector<std::pair<int32_t, WifiCredential>> inRange;
-  const int16_t found = WiFi.scanNetworks();
-  for (int16_t i = 0; i < found; i++) {
-    auto cred = WIFI_STORE.findCredential(WiFi.SSID(i).c_str());
-    if (!cred) continue;
-    // A network can be listed once per access point; keep its strongest entry.
-    const int32_t rssi = cred->ssid == last ? INT32_MAX : WiFi.RSSI(i);
-    const auto same = std::find_if(inRange.begin(), inRange.end(),
-                                   [&](const auto& entry) { return entry.second.ssid == cred->ssid; });
-    if (same == inRange.end()) {
-      inRange.emplace_back(rssi, std::move(*cred));
-    } else if (rssi > same->first) {
-      same->first = rssi;
-    }
-  }
-  WiFi.scanDelete();
-  for (size_t i = 0; i < inRange.size() && i < 2; i++) {
-    const auto best = std::max_element(inRange.begin(), inRange.end(),
-                                       [](const auto& a, const auto& b) { return a.first < b.first; });
-    picked.push_back(std::move(best->second));
-    best->first = INT32_MIN;  // taken
-  }
-  return picked;
-}
-
-// Joins a saved network for work done on the way into sleep.
-// Bounded by a 10-second deadline per network, two networks at most, and
-// skipped below 20% battery; every reason
-// for not connecting is logged, because sleep itself never reports a failure.
-static bool joinWifiForSleep(const bool showPopup) {
-  if (WiFi.status() == WL_CONNECTED) return true;
-  // Plugin delivery and book sync both call this; a failed join is not repeated in the same sleep.
-  if (sleepJoinFailed) return false;
-  sleepJoinFailed = true;
-  // A failed reading is not a low battery: only a known low level skips the join.
-  uint16_t battery = 0;
-  if (!powerManager.readBatteryPercentage(battery)) {
-    LOG_INF("SLP", "Battery level unreadable; joining WiFi anyway");
-  } else if (battery < 20) {
-    LOG_INF("SLP", "Sleep WiFi join skipped: battery %u%% is below 20%%", battery);
-    return false;
-  }
-  // Sleep can be the first WiFi use since boot or deep-sleep wake.
-  WIFI_STORE.loadFromFile();
-  if (showPopup) GUI.drawPopup(renderer, tr(STR_LOADING_POPUP));
-  WiFi.mode(WIFI_STA);
-  const std::vector<WifiCredential> networks = pickSleepNetworks();
-  if (networks.empty()) {
-    LOG_INF("SLP", "Sleep WiFi join skipped: no saved network in range");
-    return false;
-  }
-  // A network can be in range and still refuse the join (changed password, weak
-  // signal), so a second saved network gets one attempt.
-  // Same preparation as the WiFi screen's connect: no SDK-stored network, a
-  // clean station state after the scan, and the strongest access point of a
-  // network that has several.
-  WiFi.persistent(false);
-  WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
-  WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
-  for (const WifiCredential& network : networks) {
-    LOG_INF("SLP", "Joining %s", network.ssid.c_str());
-    WiFi.disconnect(true, true);
-    delay(100);
-    WiFi.begin(network.ssid.c_str(), network.password.c_str());
-    const unsigned long joinDeadline = millis() + 10000;
-    while (WiFi.status() != WL_CONNECTED && millis() < joinDeadline) {
-      delay(100);
-    }
-    if (WiFi.status() == WL_CONNECTED) break;
-    LOG_INF("SLP", "Join of %s timed out (status %d)", network.ssid.c_str(), static_cast<int>(WiFi.status()));
-  }
-  if (WiFi.status() != WL_CONNECTED) return false;
-  // Modem sleep can stall requests for seconds; the radio is torn down right after this work.
-  WiFi.setSleep(false);
-  trustedtime::startSync();  // snap the clock floor while the network is up
-  sleepJoinFailed = false;
-  return true;
-}
-
-constexpr pluginevents::DrainLimits SLEEP_DRAIN_LIMITS{4, 15000};
-
-// Plugin-event delivery on the way into deep sleep. sleep.enter is delivered
-// now — over the live connection, or by bringing WiFi up when a plugin
-// subscribes (e.g. fetching a fresh /sleep.bmp so THIS sleep shows it — the
-// drain runs before goToSleep() renders the sleep screen). The connect path
-// is skipped on low battery. After joining, the drain runs within
-// SLEEP_DRAIN_LIMITS; blocking SDK DNS/TCP connect can exceed its deadline.
-// A failed join or delivery keeps the previous image, and queued events retry
-// on the next drain (at-least-once). The caller's WiFi shutdown tears the
-// radio down either way. Deferrable events already queued (reader.exit) ride
-// along in the same drain.
-static void deliverSleepPluginEvents(const bool allowNetwork) {
-  // Activity-owned state must be queued before sleep.enter and before this
-  // same-sleep drain. The hook is idempotent with ordinary activity teardown.
-  activityManager.prepareForSleep();
-
-  // Sleeping straight out of a book is the common flow, but the reader's own
-  // reader.exit only fires later, inside goToSleep() — after this drain. Carry
-  // the book and progress on sleep.enter itself so a sync handler bound to it
-  // pushes current progress on THIS connection, not the next one.
-  pluginevents::Var vars[3];
-  size_t varCount = 0;
-  char percent[8];
-  char endPercent[8];
-  const ScreenshotInfo info = activityManager.getScreenshotInfo();
-  if (info.readerType != ScreenshotInfo::ReaderType::None && !APP_STATE.openEpubPath.empty()) {
-    snprintf(percent, sizeof(percent), "%d", info.progressPercent);
-    snprintf(endPercent, sizeof(endPercent), "%d", info.endProgressPercent);
-    vars[varCount++] = {"book", APP_STATE.openEpubPath.c_str()};
-    vars[varCount++] = {"percent", percent};
-    vars[varCount++] = {"end_percent", endPercent};
-  }
-  pluginevents::emit(pluginevents::Event::SleepEnter, vars, varCount);
-  if (!allowNetwork) {
-    LOG_INF("SLP", "Sleep events not delivered: network not allowed");
-    return;
-  }
-  if (WiFi.status() == WL_CONNECTED) {
-    pluginevents::drain(&renderer, 4, SLEEP_DRAIN_LIMITS);
-    return;
-  }
-  // Any connect-flagged queued event justifies the join, not only
-  // sleep.enter: reader.session is queued while reading and delivered on this
-  // same sleep, and a progress-sync plugin usually subscribes to it alone.
-  if (!pluginevents::wantsConnectAny()) {
-    LOG_INF("SLP", "Sleep events not delivered: no queued event asks for a connection");
-    return;
-  }
-  if (joinWifiForSleep(true)) pluginevents::drain(&renderer, 4, SLEEP_DRAIN_LIMITS);
-}
-
-// Sync On Sleep: syncs the book the reader was showing. Runs after the sleep
-// screen is up, so the reader's memory is free and nothing is drawn afterwards.
-static void syncBookOnSleep(const bool allowNetwork) {
-  if (!syncEngine::sleepSyncPending()) return;
-  if (!allowNetwork) {
-    LOG_INF("SLP", "Sync on sleep skipped: network not allowed");
-    return;
-  }
-#if FREEINK_DEVICE_PICCO
-  // The USB charge strip redraws from the framebuffer, which the sync borrows.
-  if (gpio.isUsbConnected()) {
-    LOG_INF("SLP", "Sync on sleep skipped on USB power");
-    return;
-  }
-#endif
-  if (!joinWifiForSleep(false)) return;
-  {
-    RenderLock lock;
-    GfxRenderer::FrameBufferLoan loan(renderer);
-    if (!syncEngine::prepareSleepSync()) return;
-  }
-  // Other boards run the network without the render lock, as the manual sync does.
-#if defined(CONFIG_IDF_TARGET_ESP32C3) && CONFIG_IDF_TARGET_ESP32C3
-  RenderLock lock;
-  GfxRenderer::FrameBufferLoan loan(renderer);
-#endif
-  syncEngine::syncOnSleep();
-}
-
 #if FREEINK_DEVICE_PICCO
 // Charge strip along the bottom of the retained sleep screen.
 static void drawSleepChargeStrip(const bool charging, const uint16_t percent) {
@@ -602,12 +428,9 @@ void enterDeepSleep(bool fromTimeout = false) {
   // floor now so a later cold boot resumes from it.
   trustedtime::note();
 
-  // Stop Bluetooth before plugin delivery can start WiFi; a timeout defers delivery.
   deepSleepInProgress = true;
-  const bool bluetoothStopped = bleturner::beforeSleep(2000);
-  if (!bluetoothStopped) LOG_ERR("SLP", "Bluetooth did not stop; deferring sleep-event delivery");
-  sleepJoinFailed = false;
-  deliverSleepPluginEvents(bluetoothStopped);
+  (void)bleturner::beforeSleep(2000);
+  activityManager.prepareForSleep();
 
   const bool isQuickResumeSleep =
       SETTINGS.sleepScreen == CrossPointSettings::SLEEP_SCREEN_MODE::QUICK_RESUME ||
@@ -627,8 +450,6 @@ void enterDeepSleep(bool fromTimeout = false) {
     // A stale Quick Resume frame must not replace the selected sleep screen during wake.
     Storage.remove(SLEEP_FRAME_FILE);
   }
-
-  syncBookOnSleep(bluetoothStopped);
 
   // Tear down WiFi so the modem power domain isn't held alive across deep sleep.
   // Wake from deep sleep is effectively a chip reset, so no state needs to survive.
@@ -800,13 +621,8 @@ void setup() {
   timezones::applyToClock();
   RECENT_BOOKS.loadFromFile();
   I18N.setLanguage(static_cast<Language>(SETTINGS.language));
-  KOREADER_STORE.loadFromFile();
-  OPDS_STORE.loadFromFile();
-  OPDS_TOKENS.loadFromFile();
-  LCP_PASSPHRASES.loadFromFile();
   UITheme::getInstance().reload();
   ButtonNavigator::setMappedInputManager(mappedInputManager);
-  pluginevents::refreshSubscriptions();
   // Seed the system clock from the battery-backed RTC: on RTC boards it is the
   // only real clock across power-off, and time() is what plugin event
   // timestamps, TLS and file dates read. Placed before trustedtime::init(),
@@ -959,19 +775,17 @@ void setup() {
     // through to the sleep-wake "resume reader" logic, which fires on stale
     // openEpubPath + lastSleepFromReader from a prior session.
     activityManager.goHome();
-  } else if (APP_STATE.openEpubPath.empty() || !APP_STATE.lastSleepFromReader ||
-             (!isSharedBackPower && mappedInputManager.isPressed(MappedInputManager::Button::Back)) ||
+  } else if ((!isSharedBackPower && mappedInputManager.isPressed(MappedInputManager::Button::Back)) ||
              APP_STATE.readerActivityLoadCount > 0) {
-    // Boot to home screen if no book is open, last sleep was not from reader, back button is held, or reader activity
-    // crashed (indicated by readerActivityLoadCount > 0)
+    // Escape hatch to the file browser if Back is held at boot or the previous book crashed on load.
+    APP_STATE.openEpubPath.clear();
+    if (APP_STATE.readerActivityLoadCount == 0) APP_STATE.readerActivityLoadCount = 1;
+    APP_STATE.saveToFile();
+    activityManager.goToFileBrowser("/");
+  } else if (APP_STATE.openEpubPath.empty() || !APP_STATE.lastSleepFromReader) {
     activityManager.goHome(HomeMenuItem::NONE, cleanInitialHome);
   } else {
-    // Clear app state to avoid getting into a boot loop if the epub doesn't load
-    const auto path = APP_STATE.openEpubPath;
-    APP_STATE.openEpubPath = "";
-    APP_STATE.readerActivityLoadCount++;
-    APP_STATE.saveToFile();
-    activityManager.goToReader(path, allowFastInitialReaderRefresh);
+    activityManager.goToReader(APP_STATE.openEpubPath, allowFastInitialReaderRefresh);
   }
 
   if (resume == BootResume::Silent) {
