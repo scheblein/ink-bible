@@ -48,7 +48,9 @@ namespace {
 SettingsSection sectionFor(const SettingInfo& setting);
 
 bool showOnDevice(const SettingInfo& setting) {
-  if (sectionFor(setting) == SettingsSection::End || home_button::isSetting(setting.valuePtr)) return false;
+  if (sectionFor(setting) == SettingsSection::End || home_button::isSetting(setting.valuePtr) ||
+      home_button::isSettingKey(setting.key))
+    return false;
   if (setting.valuePtr == &CrossPointSettings::fadingFix && !CrossPointSettings::fadingFixSupported()) return false;
   if (setting.valuePtr == &CrossPointSettings::backShortToFileBrowser) {
     return false;
@@ -407,7 +409,6 @@ void SettingsActivity::toggleSelectedSetting() {
         break;
       case SettingAction::KOReaderSync:
       case SettingAction::OPDSBrowser:
-      case SettingAction::RefreshLibrary:
       case SettingAction::Language:
       case SettingAction::Plugins:
         break;
