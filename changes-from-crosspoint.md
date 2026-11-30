@@ -123,6 +123,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 | --- | --- | --- |
 | **Side Up / Down (hold)** (`longPressButtonBehavior`) | Default: `Off` | Default: **Chapter Skip** |
 | **Front Left / Right** (`frontLeftRightBehavior`) | Always page turn | Default: **Chapter / Book** (short = chapter, hold = book; configurable to `Page turn` or `Links and Footnotes` in Settings → Controls) |
+| **Front button follow orientation** (`frontButtonFollowOrientation`) | Default: `Off` | Default: **On** (rotates directional front/side controls to match screen orientation) |
 | **Confirm (short press)** | Opens Reader Menu | Opens **Passage Picker** (`Book → Chapter → Verse`) |
 | **Confirm (long press)** | Configurable (`longPressMenuFunction`) | Opens **Reader Menu** |
 | **Back (short press)** | Exits reader (Home / File Browser) | Opens **Bookmarks** list |
