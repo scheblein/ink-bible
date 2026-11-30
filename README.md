@@ -18,6 +18,7 @@ The complete **66-book, 1,189-chapter, 31,102-verse NET Bible** is compiled dire
   - Pressing **Back** inside the picker steps back (`Verse → Chapter → Book → Reading Page`).
 - **Inline Translator & Study Footnotes**: EPUB footnotes (`[1]`, `[2]`, ...) are supported via **Reader Menu → Links and Footnotes** (or by setting front **Left / Right** to `Links and Footnotes` in **Settings → Controls → Left / Right buttons**); pressing **Back** returns to your verse.
 - **Bookmarks, Highlights & Clippings**: Hold **Back** to toggle a bookmark on the current page, short-press **Back** to open your Bookmarks list and hop between passages, or select and save verse ranges as highlighted clippings (exported to `/My Clippings.txt` on the SD card).
+- **Built-in BibleProject 1-Year Reading Plan**: Open **Reader Menu → Reading Plan** to follow BibleProject's *"One Story That Leads to Jesus"* 358-day plan (Genesis – Revelation + daily Psalm). Jump straight to each day's passage or Psalm, manually check off completed days (saved to SD), and scan on-screen QR codes to watch the 228 companion BibleProject videos on your phone.
 - **Clean Typography & Layout**:
   - Poetry indentation, Psalm superscriptions, section headings, small-caps divine name (`LORD`), and italics.
   - Adjustable font family, point size, line spacing, margins, paragraph alignment, night mode (inverted display), and reading orientation.

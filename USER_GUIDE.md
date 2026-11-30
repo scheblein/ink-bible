@@ -697,6 +697,7 @@ The list menu remembers the selected entry while the book stays open. If that en
 Available options include:
 
 - **Go to Passage** – Open the 3-stage **Book → Chapter → Verse** passage selector for `/bible.epub`, or the table of contents for other EPUBs (see [Passage & Chapter Selection](#51-chapter-selection) below).
+- **Reading Plan** – Opens directly to your next unread day in the built-in BibleProject *"One Story That Leads to Jesus"* 358-day plan. Tap/Confirm any chapter or Psalm to read it in Reading Plan Mode (turning past the last page auto-checks that chapter and pops you back to the plan, and short-press **Confirm** returns to the plan mid-chapter; pressing **Back** out of Reading Plan exits the mode). Hold Confirm (or long-press on touch) to manually check off individual chapters, scan QR codes for the 228 companion BibleProject videos, or press **Back** to browse all 358 days (with **Reset Reading Plan** at the bottom of the list).
 - **Text Settings** – Adjust font family, font size, line spacing, margins, alignment, and hyphenation with live preview.
 - **Links and Footnotes** – Select an internal link on the current page. This option appears when the page contains links.
 - **Bluetooth Page Turner** – Toggle Bluetooth for the saved remote. This entry appears after pairing a remote in **Settings → Connectivity → Bluetooth Page Turner** and disappears if that selected remote is forgotten.

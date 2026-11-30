@@ -43,6 +43,8 @@
 #include "ReaderLineSpacing.h"
 #include "ReaderToolbarUi.h"
 #include "ReaderUtils.h"
+#include "ReadingPlanActivity.h"
+#include "ReadingPlanStore.h"
 #include "RecentBooksStore.h"
 #include "SdCardFont.h"
 #include "SdCardFontSystem.h"
@@ -765,6 +767,14 @@ void EpubReaderActivity::loop() {
       break;
   }
 
+  if (pendingPlanChapterComplete) {
+    automaticPageTurnActive = false;
+    pendingManualTurn = 0;
+    pendingManualTurnTouch = false;
+    completeActivePlanChapter();
+    return;
+  }
+
   if (automaticPageTurnActive) {
     const bool touchStopsAutoTurn = ReaderUtils::isTouchMenuGesture(renderer, mappedInput);
     if (mappedInput.wasReleased(MappedInputManager::Button::Confirm) ||
@@ -787,6 +797,11 @@ void EpubReaderActivity::loop() {
 
     if ((millis() - lastPageTurnTime) >= pageTurnDuration) {
       const bool succeeded = pageTurn(true);
+      if (pendingPlanChapterComplete) {
+        automaticPageTurnActive = false;
+        completeActivePlanChapter();
+        return;
+      }
       notePageTurn(true, succeeded);
       requestUpdate();
       return;
@@ -815,9 +830,8 @@ void EpubReaderActivity::loop() {
 
   // wasLongPressed() suppresses the release that follows it, so leave it unpolled while
   // the end-of-book menu owns Confirm -- otherwise the menu never sees that release.
-  const bool confirmLongPressed =
-      !endOfBookMenuOpen &&
-      mappedInput.wasLongPressed(MappedInputManager::Button::Confirm, ReaderUtils::BOOKMARK_HOLD_MS);
+  const bool confirmLongPressed = !endOfBookMenuOpen && mappedInput.wasLongPressed(MappedInputManager::Button::Confirm,
+                                                                                   ReaderUtils::BOOKMARK_HOLD_MS);
   const bool confirmReleased = mappedInput.wasReleased(MappedInputManager::Button::Confirm);
   if (confirmLongPressed) {
     if (usesToolbarMenu() && section) {
@@ -889,7 +903,11 @@ void EpubReaderActivity::loop() {
   }
 
   if (confirmReleased) {
-    openChapterSelection(false);
+    if (activePlanDay >= 0) {
+      openReadingPlan(false, activePlanDay, activePlanItem);
+    } else {
+      openChapterSelection(false);
+    }
     return;
   }
 
@@ -904,8 +922,10 @@ void EpubReaderActivity::loop() {
           {this, [](void* ctx) { static_cast<EpubReaderActivity*>(ctx)->openBookmarks(false); }},
           endOfBookMenuOpen
               ? ReaderUtils::BackNavCallback{nullptr, nullptr}
-              : ReaderUtils::BackNavCallback{
-                    this, [](void* ctx) { static_cast<EpubReaderActivity*>(ctx)->toggleBookmarkWithFeedback(); }},
+              : ReaderUtils::BackNavCallback{this,
+                                             [](void* ctx) {
+                                               static_cast<EpubReaderActivity*>(ctx)->toggleBookmarkWithFeedback();
+                                             }},
           endOfBookMenuOpen ? ReaderUtils::GO_BACK_OR_HOME_MS : ReaderUtils::BOOKMARK_HOLD_MS)) {
     return;
   }
@@ -939,6 +959,11 @@ void EpubReaderActivity::loop() {
     const bool forward = pendingManualTurn > 0;
     pendingManualTurn = 0;
     const bool succeeded = pageTurn(forward);
+    if (pendingPlanChapterComplete) {
+      pendingManualTurnTouch = false;
+      completeActivePlanChapter();
+      return;
+    }
     notePageTurn(forward, succeeded);
     if (succeeded && pendingManualTurnTouch) haptic_feedback::touchAction();
     pendingManualTurnTouch = false;
@@ -1041,6 +1066,10 @@ void EpubReaderActivity::loop() {
   }
 
   const bool succeeded = pageTurn(!prevTriggered);
+  if (pendingPlanChapterComplete) {
+    completeActivePlanChapter();
+    return;
+  }
   notePageTurn(!prevTriggered, succeeded);
   if (succeeded && (touch.prev || touch.next)) haptic_feedback::touchAction();
   requestUpdate();
@@ -1179,6 +1208,9 @@ void EpubReaderActivity::openChapterSelection(const bool reopenMenuOnCancel) {
                              return;
                            }
                            const auto& chapterResult = std::get<ChapterResult>(result.data);
+                           activePlanDay = -1;
+                           activePlanItem = -1;
+                           activePlanSpine = -1;
                            RenderLock lock;
                            clearDeferredReposition();
                            currentSpineIndex = chapterResult.spineIndex;
@@ -1187,6 +1219,71 @@ void EpubReaderActivity::openChapterSelection(const bool reopenMenuOnCancel) {
                            section.reset();
                            requestUpdate();
                          });
+}
+
+void EpubReaderActivity::openReadingPlan(const bool reopenMenuOnCancel, const int initialDay, const int initialRow) {
+  const bool canJump = epub && epub->getSpineItemsCount() == BibleCanon::TOTAL_CHAPTER_COUNT;
+  {
+    RenderLock lock;
+    settleOverlayRefresh();
+    if (section) {
+      rememberCurrentContentOffset();
+      cachedSpineIndex = currentSpineIndex;
+      cachedChapterTotalPageCount = section->pageCount;
+      nextPageNumber = section->currentPage;
+    }
+    section.reset();
+  }
+  auto activity = makeUniqueNoThrow<ReadingPlanActivity>(renderer, mappedInput, canJump, initialDay, initialRow);
+  if (!activity) {
+    LOG_ERR("ERA", "OOM: ReadingPlanActivity");
+    if (reopenMenuOnCancel) {
+      openReaderMenu();
+    } else {
+      requestUpdate();
+    }
+    return;
+  }
+  startActivityForResult(std::move(activity), [this, reopenMenuOnCancel](const ActivityResult& result) {
+    if (result.isCancelled) {
+      activePlanDay = -1;
+      activePlanItem = -1;
+      activePlanSpine = -1;
+      if (reopenMenuOnCancel) {
+        openReaderMenu();
+      } else {
+        requestUpdate();
+      }
+      return;
+    }
+    const auto& chapterResult = std::get<ChapterResult>(result.data);
+    activePlanDay = chapterResult.planDayIndex;
+    activePlanItem = chapterResult.planItemIndex;
+    activePlanSpine = chapterResult.spineIndex;
+    RenderLock lock;
+    clearDeferredReposition();
+    currentSpineIndex = chapterResult.spineIndex;
+    pendingAnchor = chapterResult.anchor;
+    nextPageNumber = 0;
+    section.reset();
+    requestUpdate();
+  });
+}
+
+void EpubReaderActivity::completeActivePlanChapter() {
+  pendingPlanChapterComplete = false;
+  if (activePlanDay < 0 || activePlanItem < 0) return;
+
+  READING_PLAN_STORE.ensureLoaded();
+  READING_PLAN_STORE.setItemCompleted(activePlanDay, activePlanItem, true);
+  READING_PLAN_STORE.saveToFile();
+
+  int targetDay = activePlanDay;
+  if (READING_PLAN_STORE.firstIncompleteItem(activePlanDay) < 0 &&
+      ReadingPlan::DAYS[activePlanDay].videoIndex == ReadingPlan::NO_VIDEO) {
+    targetDay = READING_PLAN_STORE.firstIncompleteDay();
+  }
+  openReadingPlan(false, targetDay, -1);
 }
 
 void EpubReaderActivity::openBookmarks(const bool reopenMenuOnCancel) {
@@ -1220,6 +1317,10 @@ void EpubReaderActivity::onReaderMenuConfirm(EpubReaderMenuActivity::MenuAction 
   switch (action) {
     case EpubReaderMenuActivity::MenuAction::SELECT_CHAPTER: {
       openChapterSelection(true);
+      break;
+    }
+    case EpubReaderMenuActivity::MenuAction::READING_PLAN: {
+      openReadingPlan(true);
       break;
     }
     case EpubReaderMenuActivity::MenuAction::FOOTNOTES: {
@@ -1378,6 +1479,9 @@ bool EpubReaderActivity::pageTurn(bool isForwardTurn) {
       section->currentPage++;
       lastPageTurnTime = millis();
       return true;
+    } else if (activePlanDay >= 0 && activePlanItem >= 0 && currentSpineIndex == activePlanSpine) {
+      pendingPlanChapterComplete = true;
+      return false;
     } else if (currentSpineIndex + 1 < epub->getSpineItemsCount()) {
       RenderLock lock;
       nextPageNumber = 0;
@@ -1559,7 +1663,11 @@ bool EpubReaderActivity::handleHomeGesture() {
     restoreSavedPosition();
     return true;
   }
-  openChapterSelection(false);
+  if (activePlanDay >= 0) {
+    openReadingPlan(false, activePlanDay, activePlanItem);
+  } else {
+    openChapterSelection(false);
+  }
   return true;
 }
 

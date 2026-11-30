@@ -202,6 +202,12 @@ class EpubReaderActivity final : public ReaderActivity {
   std::string moreRowValue(int row) const;
   void activateMoreRow(int row);
   void openChapterSelection(bool reopenMenuOnCancel);
+  void openReadingPlan(bool reopenMenuOnCancel, int initialDay = -1, int initialRow = -1);
+  void completeActivePlanChapter();
+  int activePlanDay = -1;
+  int activePlanItem = -1;
+  int activePlanSpine = -1;
+  bool pendingPlanChapterComplete = false;
   void openBookmarks(bool reopenMenuOnCancel);
   void openFootnoteSelect(bool reopenMenuOnCancel, bool startAtLast = false, bool autoJumpSingle = true);
   void openDictionaryWordSelect();
