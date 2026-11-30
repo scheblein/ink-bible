@@ -22,6 +22,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 | Item | CrossPoint 2.0.0 | Ink Bible 1.0.0 |
 | --- | --- | --- |
 | Passage / Chapter navigation | **Select Chapter** | Renamed to **Go to Passage** (opens 3-stage `Book → Chapter → Verse` picker for canonical Bibles) |
+| **Reading Plan** | — | **Added** (built-in BibleProject *"One Story That Leads to Jesus"* 358-day plan with daily Psalm, manual check-off, and QR codes for 228 companion videos) |
 | **Footnotes** | Shown when page has footnotes | Kept |
 | **Toggle Bookmark** / **Bookmarks** | Kept | Kept |
 | **Create Clipping** / **View Clippings** | Kept | Kept |
