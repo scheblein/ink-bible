@@ -231,7 +231,6 @@ inline std::vector<LongPressMenuOption> longPressMenuOptions() {
   if (BoardConfig::hasHomeKey()) {
     options.push_back({StrId::STR_READER_MENU, CrossPointSettings::LP_MENU_READER_MENU});
   }
-  options.push_back({StrId::STR_SAVE_CLIPPING, CrossPointSettings::LP_MENU_CREATE_CLIPPING});
   options.push_back({StrId::STR_FOOTNOTES, CrossPointSettings::LP_MENU_FOOTNOTES});
   return options;
 }
@@ -278,8 +277,6 @@ inline std::vector<ShortPowerButtonOption> shortPowerButtonOptions() {
   options.reserve(CrossPointSettings::SHORT_PWRBTN_COUNT);
   if (BoardConfig::hasTouch()) {
     options.push_back({StrId::STR_CONFIRM, CrossPointSettings::PWR_CONFIRM});
-  } else {
-    options.push_back({StrId::STR_SAVE_CLIPPING, CrossPointSettings::CREATE_CLIPPING});
   }
   // Touch boards without a home key have no button for these shortcuts.
   if (BoardConfig::hasTouch() && !BoardConfig::hasHomeKey()) {
