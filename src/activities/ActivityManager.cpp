@@ -361,8 +361,7 @@ void ActivityManager::goHome(HomeMenuItem initialMenuItem, bool cleanInitialRefr
 }
 void ActivityManager::goToCrashReport() { replaceActivity(std::make_unique<CrashActivity>(renderer, mappedInput)); }
 void ActivityManager::goToWelcome(const bool cleanInitialRefresh) {
-  auto welcome =
-      makeUniqueNoThrow<UserGuideActivity>(renderer, mappedInput, /*welcomeMode=*/true, cleanInitialRefresh);
+  auto welcome = makeUniqueNoThrow<UserGuideActivity>(renderer, mappedInput, /*welcomeMode=*/true, cleanInitialRefresh);
   if (!welcome) {
     LOG_ERR("ACT", "OOM: UserGuideActivity (%zu bytes)", sizeof(UserGuideActivity));
     goHome(HomeMenuItem::NONE, cleanInitialRefresh);

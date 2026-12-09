@@ -251,9 +251,10 @@ void UserGuideActivity::render(RenderLock&&) {
 
   const int total = pageCount();
   const bool touch = mappedInput.hasTouch();
-  const GuidePage& page = (welcomeMode && currentPage == 0)
-                              ? (touch ? WELCOME_PAGE_TOUCH : WELCOME_PAGE)
-                              : (touch ? GUIDE_PAGES_TOUCH : GUIDE_PAGES)[welcomeMode ? (currentPage - 1) : currentPage];
+  const GuidePage& page =
+      (welcomeMode && currentPage == 0)
+          ? (touch ? WELCOME_PAGE_TOUCH : WELCOME_PAGE)
+          : (touch ? GUIDE_PAGES_TOUCH : GUIDE_PAGES)[welcomeMode ? (currentPage - 1) : currentPage];
 
   const auto& metrics = UITheme::getInstance().getMetrics();
   const Rect headerRect = UITheme::getInstance().getHeaderRect(renderer, true, false);
@@ -272,8 +273,8 @@ void UserGuideActivity::render(RenderLock&&) {
   drawBody(bodyX, bodyY, bodyW, bodyMaxY, I18N.get(page.bodyId));
 
   const char* backLabel = welcomeMode ? tr(STR_GUIDE_READ) : tr(STR_BACK);
-  const char* confirmLabel = welcomeMode ? tr(STR_GUIDE_READ)
-                                         : (currentPage + 1 >= total ? tr(STR_GUIDE_DONE) : tr(STR_GUIDE_NEXT));
+  const char* confirmLabel =
+      welcomeMode ? tr(STR_GUIDE_READ) : (currentPage + 1 >= total ? tr(STR_GUIDE_DONE) : tr(STR_GUIDE_NEXT));
   const char* prevLabel = currentPage > 0 ? tr(STR_GUIDE_PREV) : "";
   const char* nextLabel = currentPage + 1 < total ? tr(STR_GUIDE_NEXT) : "";
 
