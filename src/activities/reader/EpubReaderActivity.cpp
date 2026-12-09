@@ -346,9 +346,6 @@ bool EpubReaderActivity::loadBook() {
 
   loadLinkStack();
   loadCachedBookmarks();
-  if (!CLIPPINGS.loadForBook(epub->getPath(), epub->getTitle(), epub->getAuthor(), "epub")) {
-    LOG_ERR("CLIP", "Failed to load clippings for %s", epub->getPath().c_str());
-  }
   return true;
 }
 
@@ -836,15 +833,6 @@ void EpubReaderActivity::loop() {
     return;
   }
 
-  int selectionX = 0;
-  int selectionY = 0;
-  if (!atEndOfBook && SETTINGS.touchReaderControls && mappedInput.wasScreenLongPress(selectionX, selectionY)) {
-    automaticPageTurnActive = false;
-    pendingManualTurn = 0;
-    startClipSelection(selectionX, selectionY);
-    return;
-  }
-
   switch (mappedInput.homeButtonAction()) {
     case HomeButtonAction::FileBrowser:
     case HomeButtonAction::ReaderMenu:
@@ -852,7 +840,6 @@ void EpubReaderActivity::loop() {
     case HomeButtonAction::Sync:
     case HomeButtonAction::Dictionary:
     case HomeButtonAction::Footnotes:
-    case HomeButtonAction::CreateClipping:
       automaticPageTurnActive = false;
       break;
     default:
@@ -951,9 +938,6 @@ void EpubReaderActivity::loop() {
       case HomeButtonAction::Dictionary:
         if (!showDictionaryMessage) openDictionaryWordSelect();
         return;
-      case HomeButtonAction::CreateClipping:
-        startClipSelection();
-        return;
       case HomeButtonAction::ReaderMenu:
         if (usesToolbarMenu() && section)
           openOverlay(Overlay::Toolbar);
@@ -1019,12 +1003,6 @@ void EpubReaderActivity::loop() {
                                                static_cast<EpubReaderActivity*>(ctx)->toggleBookmarkWithFeedback();
                                              }},
           endOfBookMenuOpen ? ReaderUtils::GO_BACK_OR_HOME_MS : ReaderUtils::BOOKMARK_HOLD_MS)) {
-    return;
-  }
-
-  if (SETTINGS.shortPwrBtn == CrossPointSettings::SHORT_PWRBTN::CREATE_CLIPPING && mappedInput.wasPowerSingleClick() &&
-      !mappedInput.wasReleased(MappedInputManager::Button::Down)) {
-    startClipSelection();
     return;
   }
 
@@ -1755,11 +1733,9 @@ void EpubReaderActivity::render(RenderLock&& lock) {
 }
 
 bool EpubReaderActivity::remoteShortcut(const bool readerMenu) {
-  if (!section) return false;
+  if (!section || !readerMenu) return false;
   automaticPageTurnActive = false;
-  if (!readerMenu) {
-    startClipSelection();
-  } else if (usesToolbarMenu()) {
+  if (usesToolbarMenu()) {
     openOverlay(Overlay::Toolbar);
   } else {
     openReaderMenu();

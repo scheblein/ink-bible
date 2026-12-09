@@ -25,7 +25,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 | **Reading Plan** | — | **Added** (built-in BibleProject *"One Story That Leads to Jesus"* 358-day plan with daily Psalm, manual check-off, and QR codes for 228 companion videos) |
 | **Footnotes** | Shown when page has footnotes | Kept |
 | **Toggle Bookmark** / **Bookmarks** | Kept | Kept |
-| **Create Clipping** / **View Clippings** | Kept | Kept |
+| **Create Clipping** / **View Clippings** | Kept | **Removed** (also unlinked from touch long-press, Home/Power button shortcuts, and Bluetooth remote mappings) |
 | **Night Mode** | Kept | Kept |
 | **Bluetooth Page Turner** | Shown when paired | Kept |
 | **Orientation** | Kept | Kept |
@@ -71,7 +71,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 - **Added:** **User Guide** (`SettingAction::UserGuide`)
 - **Removed:** **Language** (`LanguageSelectActivity` — firmware is English-only, `custom_i18n_builtin_langs = en`)
 - **Hidden (device & web):** **Show Hidden Files**
-- **Kept:** Keyboard Layouts, Clock (RTC boards), Check for Updates, SD Firmware Update, About
+- **Kept:** Keyboard Layouts, Clock (RTC boards), Check for Updates, SD Firmware Update, About (with hidden Factory Reset via holding Confirm or long-pressing Firmware on touch)
 
 #### Display
 - **Trimmed Sleep Screen options:** Removed cover-based modes (`Cover`, `Cover + Custom`, `Cover + Transparent`); kept `Dark`, `Light`, `Custom`, `None`, `Quick Resume`, `Transparent`.
@@ -92,8 +92,8 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 - **Added (non-touch devices):** **Left / Right buttons** (`frontLeftRightBehavior`) — `Chapter / Book` (default: short press skips chapters, long press skips books), `Page turn`, or `Links and Footnotes`. Automatically falls back to page turns if side buttons are disabled.
 - **Removed:** **Long-press Confirm function** (`longPressMenuFunction` removed from Settings UI; option list also drops `KOReader Sync` and `Dictionary`)
 - **Hidden (device & web):** **Back short press to File Browser** (`backShortToFileBrowser`)
-- **Trimmed Home Button actions (`HomeButtonSettingsActivity`):** Removed `KOReader Sync` and `Dictionary` from Tap / Double Tap / Long Press choices; relabeled `Home` to **Bible / Passage** (opens Passage Picker in the reader and returns to the Bible from other screens).
-- **Trimmed Short Power Button actions:** Removed `KOReader Sync` on touch devices without a Home key.
+- **Trimmed Home Button actions (`HomeButtonSettingsActivity`):** Removed `KOReader Sync`, `Dictionary`, and `Create Clipping` from Tap / Double Tap / Long Press choices; relabeled `Home` to **Bible / Passage** (opens Passage Picker in the reader and returns to the Bible from other screens).
+- **Trimmed Short Power Button actions:** Removed `KOReader Sync` and `Create Clipping`.
 - **Kept:** Front button follow orientation, Remap front buttons, Side button layout, Long-press behavior, Short power button, Power button footnote back, Double-click power frontlight (X4 Pro), Home button (boards with Home key), Touch controls (touch boards)
 
 #### Library (removed section)
