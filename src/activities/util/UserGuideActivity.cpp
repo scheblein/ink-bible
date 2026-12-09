@@ -220,6 +220,8 @@ void UserGuideActivity::drawBody(const int x, int y, const int maxWidth, const i
 
       if (lineLen > 0 && (lineWidth + needW > availW || lineLen + 1 + wordLen >= sizeof(lineBuf))) {
         flushLine();
+        // flushLine() advances y through its reference capture.
+        // cppcheck-suppress knownConditionTrueFalse
         if (y + lineHeight > maxY) break;
       } else if (lineLen == 0 && lineStartX > x && wordW > availW) {
         // Bold prefix left too little room on the first line; start body on the next line.
