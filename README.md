@@ -44,7 +44,7 @@ The complete **66-book, 1,189-chapter, 31,102-verse NET Bible** is compiled dire
 | **Reader Menu** | Long-press **Confirm** |
 | **Bookmarks (Hop Between Passages)** | Short-press **Back** (or Reader Menu → **Bookmarks**) |
 | **Toggle Bookmark** | Long-press **Back** (or Reader Menu → **Toggle Bookmark**) |
-| **Switch Bible (SD File Browser)** | Reader Menu → **Switch Bible** (or hold **Back** during power-on boot) |
+| **User Guide** | Reader Menu → **User Guide** (or Settings → System → **User Guide**) |
 | **Footnotes (on Bibles with notes)** | Reader Menu → **Links and Footnotes** (or set Front Left / Right to Links and Footnotes in Controls); short-press **Back** to return |
 | **Sleep / Wake** | Long-press **Power** |
 
