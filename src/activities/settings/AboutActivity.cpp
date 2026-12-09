@@ -4,13 +4,21 @@
 #include <GfxRenderer.h>
 #include <HalClock.h>
 #include <HalFrontlight.h>
+#include <HalStorage.h>
 #include <HalTiltSensor.h>
+#include <I18n.h>
+#include <Logging.h>
 #include <esp_mac.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 
 #include <cstdio>
+#include <cstring>
 
 #include "MappedInputManager.h"
 #include "components/UITheme.h"
+#include "fontIds.h"
+#include "util/TaskWatchdog.h"
 
 namespace fui = freeink::ui;
 
@@ -77,12 +85,174 @@ const char* touchControllerName(const BoardConfig::TouchController c) {
   }
   return nullptr;
 }
+
+constexpr int kMaxRemoveDepth = 8;
+
+// Recursive directory delete that yields periodically so single-core ESP32-C3
+// IDLE0 / TWDT does not starve when wiping large book caches.
+bool removeDirWithYield(const char* path, const int depth = 0) {
+  if (depth > kMaxRemoveDepth) {
+    LOG_ERR("ABOUT", "Factory reset max directory depth exceeded at %s", path);
+    return false;
+  }
+
+  auto dir = Storage.open(path);
+  if (!dir) {
+    return !Storage.exists(path);
+  }
+  if (!dir.isDirectory()) {
+    dir.close();
+    return Storage.remove(path);
+  }
+
+  bool allOk = true;
+  int entryCount = 0;
+  char name[128] = {};
+  for (auto entry = dir.openNextFile(); entry; entry = dir.openNextFile()) {
+    entry.getName(name, sizeof(name));
+    const bool isDir = entry.isDirectory();
+    entry.close();
+
+    if (name[0] == '\0' || strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
+      continue;
+    }
+
+    std::string childPath(path);
+    childPath += '/';
+    childPath += name;
+
+    if (isDir) {
+      if (!removeDirWithYield(childPath.c_str(), depth + 1)) {
+        allOk = false;
+      }
+      resetTaskWatchdogIfSubscribed();
+      vTaskDelay(1);
+    } else {
+      if (!Storage.remove(childPath.c_str())) {
+        LOG_ERR("ABOUT", "Factory reset failed to remove: %s", childPath.c_str());
+        allOk = false;
+      }
+      if (++entryCount % 8 == 0) {
+        resetTaskWatchdogIfSubscribed();
+        vTaskDelay(1);
+      }
+    }
+  }
+  dir.close();
+
+  resetTaskWatchdogIfSubscribed();
+  vTaskDelay(1);
+
+  if (!Storage.rmdir(path)) {
+    LOG_ERR("ABOUT", "Factory reset failed to rmdir: %s", path);
+    allOk = false;
+  }
+  return allOk;
+}
 }  // namespace
 
 AboutActivity::AboutActivity(GfxRenderer& renderer, MappedInputManager& mappedInput)
-    : UiListActivity("About", renderer, mappedInput) {}
+    : UiListActivity("About", renderer, mappedInput, /*wantsTouchLongPress=*/true) {}
 
 const char* AboutActivity::headerTitle() const { return "About"; }
+
+bool AboutActivity::handleHomeGesture() {
+  if (resetState_ == ResetState::Resetting) return true;
+  if (resetPopup_.isActive()) resetPopup_.dismiss();
+  return false;
+}
+
+void AboutActivity::onRowLongPress(const int index) {
+  app.clearTapFlash();
+  if (resetState_ != ResetState::Idle || resetPopup_.isActive()) return;
+  if (index == ITEM_FIRMWARE) {
+    showFactoryResetPopup();
+  }
+}
+
+bool AboutActivity::handleCustomInput() {
+  if (resetState_ == ResetState::Resetting) return true;
+
+  if (resetState_ == ResetState::Failed) {
+    int x = 0;
+    int y = 0;
+    if (mappedInput.wasReleased(MappedInputManager::Button::Back) || mappedInput.wasScreenTapped(x, y)) {
+      {
+        RenderLock lock(*this);
+        resetState_ = ResetState::Idle;
+      }
+      requestUpdate();
+    }
+    return true;
+  }
+
+  if (resetPopup_.handleInput(mappedInput, [this] { requestUpdate(); })) return true;
+
+  constexpr unsigned long kResetHoldMs = 1000;
+  if (mappedInput.wasLongPressed(MappedInputManager::Button::Confirm, kResetHoldMs)) {
+    showFactoryResetPopup();
+    return true;
+  }
+
+  return false;
+}
+
+void AboutActivity::showFactoryResetPopup() {
+  const char* options[] = {tr(STR_CANCEL), tr(STR_FACTORY_RESET_ACTION)};
+  resetPopup_.showMessage(tr(STR_FACTORY_RESET), tr(STR_FACTORY_RESET_CONFIRM), options, 2, 0, [this](const int idx) {
+    if (idx == 1) {
+      beginFactoryReset();
+    }
+  });
+  requestUpdate();
+}
+
+void AboutActivity::beginFactoryReset() {
+  LOG_INF("ABOUT", "Factory reset confirmed, removing /.crosspoint");
+  {
+    RenderLock lock(*this);
+    resetState_ = ResetState::Resetting;
+  }
+  requestUpdateAndWait();
+
+  const bool removed = !Storage.exists("/.crosspoint") || removeDirWithYield("/.crosspoint");
+  if (removed) {
+    LOG_INF("ABOUT", "Factory reset complete, restarting");
+    ESP.restart();
+    return;
+  }
+
+  LOG_ERR("ABOUT", "Factory reset failed: could not remove /.crosspoint");
+  {
+    RenderLock lock(*this);
+    resetState_ = ResetState::Failed;
+  }
+  requestUpdate();
+}
+
+void AboutActivity::render(RenderLock&& lock) {
+  if (resetState_ == ResetState::Resetting || resetState_ == ResetState::Failed) {
+    const int pageHeight = renderer.getScreenHeight();
+
+    renderer.clearScreen();
+    drawChrome();
+    if (resetState_ == ResetState::Resetting) {
+      renderer.drawCenteredText(UI_10_FONT_ID, pageHeight / 2, tr(STR_FACTORY_RESETTING));
+    } else {
+      renderer.drawCenteredText(UI_10_FONT_ID, pageHeight / 2 - 20, tr(STR_FACTORY_RESET_FAILED), true,
+                                EpdFontFamily::BOLD);
+      renderer.drawCenteredText(UI_10_FONT_ID, pageHeight / 2 + 10, tr(STR_CHECK_SERIAL_OUTPUT));
+      const auto labels = mappedInput.mapLabels(tr(STR_BACK), "", "", "");
+      GUI.drawButtonHints(renderer, labels.btn1, labels.btn2, labels.btn3, labels.btn4);
+    }
+    renderer.displayBuffer();
+    return;
+  }
+
+  if (resetPopup_.processRender(renderer, mappedInput)) return;
+
+  UiListActivity::render(std::move(lock));
+}
 
 void AboutActivity::onEnter() {
   UiListActivity::onEnter();
@@ -131,7 +301,7 @@ void AboutActivity::buildScreen(UiScreen& screen) {
   props.items = rowItems_;
   props.count = ITEM_COUNT;
   props.action = ACTION_ROW;
-  props.inputMask = fui::InputTouch;  // physical buttons stay in loop()
+  props.inputMask = fui::InputTouch | fui::InputLongPress;  // physical buttons stay in loop()
   props.valueInset = 8;
   props.labelText = screen.theme().smallText;
   props.labelText.maxLines = 1;
