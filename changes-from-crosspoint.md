@@ -30,7 +30,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 | **Bluetooth Page Turner** | Shown when paired | Kept |
 | **Orientation** | Kept | Kept |
 | **Text Settings** | Kept | Kept |
-| **Switch Bible** | — | **Added** (opens File Browser to pick another EPUB Bible) |
+| **Switch Bible** | — | **Removed** (focused on built-in NET Bible; hold Back at boot for File Browser escape hatch) |
 | **Settings** | — | **Added** (opens `SettingsListActivity` directly from the reader) |
 | **User Guide** | — | **Added** (opens on-device 4-page `UserGuideActivity`) |
 | **Lookup (Dictionary)** | Shown when a dictionary is selected | **Removed** |
@@ -69,9 +69,9 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 #### General
 - **Added:** **User Guide** (`SettingAction::UserGuide`)
-- **Removed:** **Language** (`LanguageSelectActivity` — firmware is English-only, `custom_i18n_builtin_langs = en`)
+- **Removed:** **Language** (`LanguageSelectActivity` — firmware is English-only, `custom_i18n_builtin_langs = en`), **Keyboard Layouts** (`KeyboardLayoutsActivity` — English QWERTY remains default)
 - **Hidden (device & web):** **Show Hidden Files**
-- **Kept:** Keyboard Layouts, Clock (RTC boards), Check for Updates, SD Firmware Update, About (with hidden Factory Reset via holding Confirm or long-pressing Firmware on touch)
+- **Kept:** Clock (RTC boards), Check for Updates, SD Firmware Update, About (with hidden Factory Reset via holding Confirm or long-pressing Firmware on touch)
 
 #### Display
 - **Trimmed Sleep Screen options:** Removed cover-based modes (`Cover`, `Cover + Custom`, `Cover + Transparent`); kept `Dark`, `Light`, `Custom`, `None`, `Quick Resume`, `Transparent`.
@@ -134,10 +134,8 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 ## 3. Built-in Bible & Reader Enhancements
 
 - **Built-in NET Bible:** Generated at build time via `scripts/generate_net_bible_epub.py` and embedded in firmware (`lib/BibleCanon/BibleCanon.h`, `NetBibleData.cpp`).
-- **Multi-version support:** Users can place additional EPUB Bibles on the SD card (or upload via File Transfer) and switch via **Reader Menu → Switch Bible**.
 - **USFM footnotes & verse navigation:** Extended `ChapterHtmlSlimParser`, `BookMetadataCache`, and `Epub` to support Bible verse anchors and study-note footnotes cleanly.
-- **On-device User Guide & Welcome screen:** New `UserGuideActivity` (`src/activities/util/UserGuideActivity.cpp`) shown on first boot (`APP_STATE.welcomeShown`) with tailored copy for button (X3/X4) and touch (X4 Pro) devices, accessible anytime from **Reader Menu → User Guide** or **Settings → General → User Guide**.
-- **End-of-Book menu (`EndOfBookOptions`):** Replaced the trailing **Home** row with **Switch Bible** (opens File Browser).
+- **User Guide & Welcome screen:** Replaced `USER_GUIDE.md` with an Ink Bible-specific guide and added on-device `UserGuideActivity` (`src/activities/util/UserGuideActivity.cpp`) shown on first boot (`APP_STATE.welcomeShown`) with tailored copy for button (X3/X4) and touch (X4 Pro) devices, accessible anytime from **Reader Menu → User Guide** or **Settings → System → User Guide**.
 
 ---
 
