@@ -8,7 +8,7 @@ options depend on the device.
   `Page turn`, or `Links and Footnotes`. Automatically falls back to page turns
   if side buttons are disabled.
 - **Front button follow orientation** & **Remap front buttons** (non-touch
-  devices): rotate or remap front button assignments.
+  devices): rotate (default: On) or remap front button assignments.
 - **Side button layout** & **Long-press behavior**: choose page-turn direction
   and whether holding a page-turn button skips chapters or rotates orientation.
 - **Short power button**: assign short-press Power behavior (including footnote

@@ -26,6 +26,8 @@ struct MenuResult {
 struct ChapterResult {
   int spineIndex = 0;
   std::string anchor;
+  int planDayIndex = -1;
+  int planItemIndex = -1;
 };
 
 struct PercentResult {

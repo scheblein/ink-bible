@@ -22,14 +22,15 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 | Item | CrossPoint 2.0.0 | Ink Bible 1.0.0 |
 | --- | --- | --- |
 | Passage / Chapter navigation | **Select Chapter** | Renamed to **Go to Passage** (opens 3-stage `Book → Chapter → Verse` picker for canonical Bibles) |
+| **Reading Plan** | — | **Added** (built-in BibleProject *"One Story That Leads to Jesus"* 358-day plan with daily Psalm, manual check-off, and QR codes for 228 companion videos) |
 | **Footnotes** | Shown when page has footnotes | Kept |
 | **Toggle Bookmark** / **Bookmarks** | Kept | Kept |
-| **Create Clipping** / **View Clippings** | Kept | Kept |
+| **Create Clipping** / **View Clippings** | Kept | **Removed** (also unlinked from touch long-press, Home/Power button shortcuts, and Bluetooth remote mappings) |
 | **Night Mode** | Kept | Kept |
 | **Bluetooth Page Turner** | Shown when paired | Kept |
 | **Orientation** | Kept | Kept |
 | **Text Settings** | Kept | Kept |
-| **Switch Bible** | — | **Added** (opens File Browser to pick another EPUB Bible) |
+| **Switch Bible** | — | **Removed** (focused on built-in NET Bible; hold Back at boot for File Browser escape hatch) |
 | **Settings** | — | **Added** (opens `SettingsListActivity` directly from the reader) |
 | **User Guide** | — | **Added** (opens on-device 4-page `UserGuideActivity`) |
 | **Lookup (Dictionary)** | Shown when a dictionary is selected | **Removed** |
@@ -68,9 +69,9 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 #### General
 - **Added:** **User Guide** (`SettingAction::UserGuide`)
-- **Removed:** **Language** (`LanguageSelectActivity` — firmware is English-only, `custom_i18n_builtin_langs = en`)
+- **Removed:** **Language** (`LanguageSelectActivity` — firmware is English-only, `custom_i18n_builtin_langs = en`), **Keyboard Layouts** (`KeyboardLayoutsActivity` — English QWERTY remains default)
 - **Hidden (device & web):** **Show Hidden Files**
-- **Kept:** Keyboard Layouts, Clock (RTC boards), Check for Updates, SD Firmware Update, About
+- **Kept:** Clock (RTC boards), Check for Updates, SD Firmware Update, About (with hidden Factory Reset via holding Confirm or long-pressing Firmware on touch)
 
 #### Display
 - **Trimmed Sleep Screen options:** Removed cover-based modes (`Cover`, `Cover + Custom`, `Cover + Transparent`); kept `Dark`, `Light`, `Custom`, `None`, `Quick Resume`, `Transparent`.
@@ -91,8 +92,8 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 - **Added (non-touch devices):** **Left / Right buttons** (`frontLeftRightBehavior`) — `Chapter / Book` (default: short press skips chapters, long press skips books), `Page turn`, or `Links and Footnotes`. Automatically falls back to page turns if side buttons are disabled.
 - **Removed:** **Long-press Confirm function** (`longPressMenuFunction` removed from Settings UI; option list also drops `KOReader Sync` and `Dictionary`)
 - **Hidden (device & web):** **Back short press to File Browser** (`backShortToFileBrowser`)
-- **Trimmed Home Button actions (`HomeButtonSettingsActivity`):** Removed `KOReader Sync` and `Dictionary` from Tap / Double Tap / Long Press choices; relabeled `Home` to **Bible / Passage** (opens Passage Picker in the reader and returns to the Bible from other screens).
-- **Trimmed Short Power Button actions:** Removed `KOReader Sync` on touch devices without a Home key.
+- **Trimmed Home Button actions (`HomeButtonSettingsActivity`):** Removed `KOReader Sync`, `Dictionary`, and `Create Clipping` from Tap / Double Tap / Long Press choices; relabeled `Home` to **Bible / Passage** (opens Passage Picker in the reader and returns to the Bible from other screens).
+- **Trimmed Short Power Button actions:** Removed `KOReader Sync` and `Create Clipping`.
 - **Kept:** Front button follow orientation, Remap front buttons, Side button layout, Long-press behavior, Short power button, Power button footnote back, Double-click power frontlight (X4 Pro), Home button (boards with Home key), Touch controls (touch boards)
 
 #### Library (removed section)
@@ -122,6 +123,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 | --- | --- | --- |
 | **Side Up / Down (hold)** (`longPressButtonBehavior`) | Default: `Off` | Default: **Chapter Skip** |
 | **Front Left / Right** (`frontLeftRightBehavior`) | Always page turn | Default: **Chapter / Book** (short = chapter, hold = book; configurable to `Page turn` or `Links and Footnotes` in Settings → Controls) |
+| **Front button follow orientation** (`frontButtonFollowOrientation`) | Default: `Off` | Default: **On** (rotates directional front/side controls to match screen orientation) |
 | **Confirm (short press)** | Opens Reader Menu | Opens **Passage Picker** (`Book → Chapter → Verse`) |
 | **Confirm (long press)** | Configurable (`longPressMenuFunction`) | Opens **Reader Menu** |
 | **Back (short press)** | Exits reader (Home / File Browser) | Opens **Bookmarks** list |
@@ -132,10 +134,8 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 ## 3. Built-in Bible & Reader Enhancements
 
 - **Built-in NET Bible:** Generated at build time via `scripts/generate_net_bible_epub.py` and embedded in firmware (`lib/BibleCanon/BibleCanon.h`, `NetBibleData.cpp`).
-- **Multi-version support:** Users can place additional EPUB Bibles on the SD card (or upload via File Transfer) and switch via **Reader Menu → Switch Bible**.
 - **USFM footnotes & verse navigation:** Extended `ChapterHtmlSlimParser`, `BookMetadataCache`, and `Epub` to support Bible verse anchors and study-note footnotes cleanly.
-- **On-device User Guide & Welcome screen:** New `UserGuideActivity` (`src/activities/util/UserGuideActivity.cpp`) shown on first boot (`APP_STATE.welcomeShown`) with tailored copy for button (X3/X4) and touch (X4 Pro) devices, accessible anytime from **Reader Menu → User Guide** or **Settings → General → User Guide**.
-- **End-of-Book menu (`EndOfBookOptions`):** Replaced the trailing **Home** row with **Switch Bible** (opens File Browser).
+- **User Guide & Welcome screen:** Replaced `USER_GUIDE.md` with an Ink Bible-specific guide and added on-device `UserGuideActivity` (`src/activities/util/UserGuideActivity.cpp`) shown on first boot (`APP_STATE.welcomeShown`) with tailored copy for button (X3/X4) and touch (X4 Pro) devices, accessible anytime from **Reader Menu → User Guide** or **Settings → System → User Guide**.
 
 ---
 

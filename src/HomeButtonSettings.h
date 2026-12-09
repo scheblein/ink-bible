@@ -22,14 +22,13 @@ inline constexpr ActionOption ACTION_OPTIONS[] = {
     {StrId::STR_BOOKMARK_OPTION, HomeButtonAction::Bookmark},
     {StrId::STR_READER_MENU, HomeButtonAction::ReaderMenu},
     {StrId::STR_TOGGLE_FRONTLIGHT, HomeButtonAction::ToggleFrontlight},
-    {StrId::STR_SAVE_CLIPPING, HomeButtonAction::CreateClipping},
 };
 inline constexpr size_t ACTION_OPTION_COUNT = sizeof(ACTION_OPTIONS) / sizeof(ACTION_OPTIONS[0]);
 
 inline constexpr StrId ACTION_LABELS[ACTION_OPTION_COUNT] = {
-    StrId::STR_HOME_SHORTCUT,     StrId::STR_IGNORE,        StrId::STR_PAGE_TURN,       StrId::STR_FORCE_REFRESH,
-    StrId::STR_FOOTNOTES,         StrId::STR_CONFIRM,       StrId::STR_BOOKMARK_OPTION, StrId::STR_READER_MENU,
-    StrId::STR_TOGGLE_FRONTLIGHT, StrId::STR_SAVE_CLIPPING,
+    StrId::STR_HOME_SHORTCUT,   StrId::STR_IGNORE,      StrId::STR_PAGE_TURN,
+    StrId::STR_FORCE_REFRESH,   StrId::STR_FOOTNOTES,   StrId::STR_CONFIRM,
+    StrId::STR_BOOKMARK_OPTION, StrId::STR_READER_MENU, StrId::STR_TOGGLE_FRONTLIGHT,
 };
 
 constexpr bool labelsMatchOptions() {

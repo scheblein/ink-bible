@@ -5,6 +5,8 @@
 #include <HalFrontlight.h>
 #include <I18n.h>
 
+#include <algorithm>
+
 #include "CrossPointSettings.h"
 #include "MappedInputManager.h"
 #include "ReaderUtils.h"
@@ -32,11 +34,10 @@ EpubReaderMenuActivity::EpubReaderMenuActivity(GfxRenderer& renderer, MappedInpu
 void EpubReaderMenuActivity::onEnter() {
   RenderLock lock;
   UiListActivity::onEnter();
-  for (size_t i = 0; i < menuItems.size(); ++i) {
-    if (menuItems[i].action == selectedAction) {
-      nav.reset(static_cast<int>(i));
-      break;
-    }
+  const auto it = std::find_if(menuItems.begin(), menuItems.end(),
+                               [this](const MenuItem& item) { return item.action == selectedAction; });
+  if (it != menuItems.end()) {
+    nav.reset(static_cast<int>(it - menuItems.begin()));
   }
 }
 
@@ -61,9 +62,11 @@ void EpubReaderMenuActivity::buildMenuRowItems() {
 
 void EpubReaderMenuActivity::buildMenuItems(std::vector<MenuItem>& items, const bool hasFootnotes,
                                             const bool hasBookmarks, const bool hasClippings) {
+  (void)hasClippings;
   items.clear();
   items.reserve(MAX_MENU_ITEMS);
   items.push_back({MenuAction::SELECT_CHAPTER, StrId::STR_GO_TO_PASSAGE});
+  items.push_back({MenuAction::READING_PLAN, StrId::STR_READING_PLAN});
   if (hasFootnotes) {
     items.push_back({MenuAction::FOOTNOTES, StrId::STR_FOOTNOTES});
   }
@@ -71,10 +74,6 @@ void EpubReaderMenuActivity::buildMenuItems(std::vector<MenuItem>& items, const 
     items.push_back({MenuAction::BOOKMARKS, StrId::STR_BOOKMARKS});
   }
   items.push_back({MenuAction::TOGGLE_BOOKMARK, StrId::STR_TOGGLE_BOOKMARK});
-  items.push_back({MenuAction::SAVE_CLIPPING, StrId::STR_SAVE_CLIPPING});
-  if (hasClippings) {
-    items.push_back({MenuAction::VIEW_CLIPPINGS, StrId::STR_VIEW_CLIPPINGS});
-  }
   if (!slideSwitchOwns(CrossPointSettings::SLIDE_SWITCH_NIGHT_MODE)) {
     items.push_back({MenuAction::NIGHT_MODE, StrId::STR_NIGHT_MODE});
   }
@@ -86,7 +85,6 @@ void EpubReaderMenuActivity::buildMenuItems(std::vector<MenuItem>& items, const 
   }
   items.push_back({MenuAction::ROTATE_SCREEN, StrId::STR_ORIENTATION});
   items.push_back({MenuAction::TEXT_SETTINGS, StrId::STR_TEXT_SETTINGS});
-  items.push_back({MenuAction::BROWSE_FILES, StrId::STR_SWITCH_BIBLE});
   items.push_back({MenuAction::SETTINGS_MENU, StrId::STR_SETTINGS_TITLE});
   items.push_back({MenuAction::USER_GUIDE, StrId::STR_USER_GUIDE});
 }
@@ -120,8 +118,8 @@ void EpubReaderMenuActivity::activateIndex(const int index) {
   app.clearTapFlash();
   nav.selected = index;
 
-  const auto selectedAction = menuItems[index].action;
-  if (selectedAction == MenuAction::ROTATE_SCREEN) {
+  const auto action = menuItems[index].action;
+  if (action == MenuAction::ROTATE_SCREEN) {
     optionPopup.show(StrId::STR_ORIENTATION, orientationLabels.data(), static_cast<int>(orientationLabels.size()),
                      pendingOrientation, [this](int idx) {
                        pendingOrientation = idx;
@@ -136,20 +134,20 @@ void EpubReaderMenuActivity::activateIndex(const int index) {
     return;
   }
 
-  if (selectedAction == MenuAction::NIGHT_MODE) {
+  if (action == MenuAction::NIGHT_MODE) {
     SETTINGS.screenInverted = SETTINGS.screenInverted == 0 ? 1 : 0;
     SETTINGS.saveToFile();
     requestUpdate();
     return;
   }
 
-  if (selectedAction == MenuAction::BLUETOOTH) {
+  if (action == MenuAction::BLUETOOTH) {
     toggleBluetooth();
     requestUpdate();
     return;
   }
 
-  if (selectedAction == MenuAction::FRONTLIGHT) {
+  if (action == MenuAction::FRONTLIGHT) {
     const bool lightOn = !Frontlight.isOn();
     Frontlight.setOn(lightOn);
     SETTINGS.frontlightOn = lightOn ? 1 : 0;
@@ -158,7 +156,7 @@ void EpubReaderMenuActivity::activateIndex(const int index) {
     return;
   }
 
-  setResult(MenuResult{static_cast<int>(selectedAction), pendingOrientation, selectedPageTurnOption});
+  setResult(MenuResult{static_cast<int>(action), pendingOrientation, selectedPageTurnOption});
   finish();
 }
 
