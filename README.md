@@ -122,7 +122,7 @@ pio run -e default
 
 1. Bump `version` in `platformio.ini` on `develop` (e.g. `1.0.2`).
 2. Open and merge a pull request from `develop` into `master`.
-3. The **Compile Release** workflow (`.github/workflows/release.yml`) builds `x3-x4`, `x4pro`, and `x4c` binaries, tags the `master` merge commit as `<version>` (without a `v` prefix), and publishes the GitHub Release with all firmware assets attached.
+3. The **Compile Release** workflow (`.github/workflows/release.yml`) builds binaries for all supported targets (`x3-x4`, `sticky`, `x4pro`, `x4c`, `papermono`, `metalio_eink4`, `eego_a4`, and `picco`), tags the `master` merge commit as `<version>` (without a `v` prefix), and publishes the GitHub Release with all firmware assets attached.
 
 ---
 
