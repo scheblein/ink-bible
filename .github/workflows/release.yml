@@ -106,12 +106,27 @@ jobs:
           - release_env: gh_release
             rc_env: gh_release_rc
             device: x3-x4
+          - release_env: sticky-gh_release
+            rc_env: sticky-gh_release_rc
+            device: sticky
           - release_env: x4pro-gh_release
             rc_env: x4pro-gh_release_rc
             device: x4pro
           - release_env: x4c-gh_release
             rc_env: x4c-gh_release_rc
             device: x4c
+          - release_env: papermono-gh_release
+            rc_env: papermono-gh_release_rc
+            device: papermono
+          - release_env: metalio_eink4-gh_release
+            rc_env: metalio_eink4-gh_release_rc
+            device: metalio_eink4
+          - release_env: eego_a4-gh_release
+            rc_env: eego_a4-gh_release_rc
+            device: eego_a4
+          - release_env: picco-gh_release
+            rc_env: picco-gh_release_rc
+            device: picco
     steps:
       - uses: actions/checkout@v6
         with:
@@ -217,10 +232,10 @@ jobs:
           CREATE_RELEASE: ${{ needs.prepare.outputs.create_release }}
         run: |
           set -euo pipefail
-          for device in x3-x4 x4pro x4c; do
+          for device in x3-x4 sticky x4pro x4c papermono metalio_eink4 eego_a4 picco; do
             test -f "dist/ink-bible-${RELEASE_TAG}-${device}.bin"
           done
-          test "$(find dist -maxdepth 1 -type f -name 'ink-bible-*.bin' | wc -l)" -eq 3
+          test "$(find dist -maxdepth 1 -type f -name 'ink-bible-*.bin' | wc -l)" -eq 8
           if [ "$CREATE_RELEASE" = "true" ]; then
             gh release create "$RELEASE_TAG" dist/ink-bible-*.bin \
               --repo "$GITHUB_REPOSITORY" \
