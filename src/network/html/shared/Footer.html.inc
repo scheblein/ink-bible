@@ -1,7 +1,7 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-main">
-      <div class="footer-brand"><a class="brand-link" href="/"><img class="brand-logo" src="/assets/crosspoint-icon.svg" alt="" width="28" height="28" />Ink <span class="brand-reader">Bible</span></a><p>Dedicated open-source Bible reader firmware for Xteink X3 and X4 e-paper devices.</p></div>
+      <div class="footer-brand"><a class="brand-link" href="/"><img class="brand-logo" src="/assets/crosspoint-icon.svg" alt="" width="28" height="28" />Ink <span class="brand-reader">Bible</span></a><p>Dedicated open-source Bible reader firmware for FreeInk-supported e-paper devices.</p></div>
       <nav class="footer-project"><span class="footer-label">Project</span><a href="https://github.com/scheblein/ink-bible" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
     </div>
     <div class="footer-bottom"><span>Ink Bible is open-source under the MIT license.</span><span>Built on CrossPoint Reader &amp; FreeInk.</span></div>

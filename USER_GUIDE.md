@@ -1,6 +1,6 @@
 # Ink Bible User Guide
 
-**Ink Bible** is a dedicated handheld **NET Bible (New English Translation)** firmware for Xteink X3, X4, and X4 Pro e-paper devices (built on CrossPoint Reader / FreeInk). The entire 66-book, 1,189-chapter, 31,102-verse NET Bible is embedded directly in firmware flash and opens straight into Scripture on boot.
+**Ink Bible** is a dedicated handheld **NET Bible (New English Translation)** firmware for FreeInk-supported e-paper devices (including Xteink X3, X4, X4 Pro, and more; built on CrossPoint Reader / FreeInk). The entire 66-book, 1,189-chapter, 31,102-verse NET Bible is embedded directly in firmware flash and opens straight into Scripture on boot.
 
 ---
 
@@ -20,7 +20,7 @@
 
 - **Built-in NET Bible:** No Bible files need to be copied to the SD card. An SD card is used only for saving reading progress, layout caches, bookmarks, reading plan progress, settings, and optional custom fonts.
 - **First Boot:** Powering on for the first time shows a run-once **Welcome** quick-start screen before jumping straight to Genesis 1. Subsequent boots resume your exact last reading position.
-- **On-Device User Guide:** Reopen the built-in 4-page quick guide anytime from **Reader Menu → User Guide** or **Settings → System → User Guide**.
+- **On-Device User Guide:** Reopen the built-in 4-page quick guide anytime from **Settings → System → User Guide**.
 
 ---
 
@@ -96,7 +96,6 @@ Hold **Confirm** (button devices) or tap the center of the screen (touch devices
 - **Orientation** – Switch between Portrait, Landscape CW, Portrait Inverted, and Landscape CCW.
 - **Text Settings** – Adjust font family, font size, line spacing, margins, alignment, and anti-aliasing.
 - **Settings** – Open full device settings.
-- **User Guide** – Reopen the on-device quick guide.
 
 ---
 

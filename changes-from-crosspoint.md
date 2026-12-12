@@ -32,7 +32,6 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 | **Text Settings** | Kept | Kept |
 | **Switch Bible** | — | **Removed** (focused on built-in NET Bible; hold Back at boot for File Browser escape hatch) |
 | **Settings** | — | **Added** (opens `SettingsListActivity` directly from the reader) |
-| **User Guide** | — | **Added** (opens on-device 4-page `UserGuideActivity`) |
 | **Lookup (Dictionary)** | Shown when a dictionary is selected | **Removed** |
 | **Auto Page Turn** | Present | **Removed** |
 | **Go to Percent** | Present | **Removed** |
@@ -135,7 +134,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 - **Built-in NET Bible:** Generated at build time via `scripts/generate_net_bible_epub.py` and embedded in firmware (`lib/BibleCanon/BibleCanon.h`, `NetBibleData.cpp`).
 - **USFM footnotes & verse navigation:** Extended `ChapterHtmlSlimParser`, `BookMetadataCache`, and `Epub` to support Bible verse anchors and study-note footnotes cleanly.
-- **User Guide & Welcome screen:** Replaced `USER_GUIDE.md` with an Ink Bible-specific guide and added on-device `UserGuideActivity` (`src/activities/util/UserGuideActivity.cpp`) shown on first boot (`APP_STATE.welcomeShown`) with tailored copy for button (X3/X4) and touch (X4 Pro) devices, accessible anytime from **Reader Menu → User Guide** or **Settings → System → User Guide**.
+- **User Guide & Welcome screen:** Replaced `USER_GUIDE.md` with an Ink Bible-specific guide and added on-device `UserGuideActivity` (`src/activities/util/UserGuideActivity.cpp`) shown on first boot (`APP_STATE.welcomeShown`) with tailored copy for button (X3/X4) and touch (X4 Pro) devices, accessible anytime from **Settings → System → User Guide**.
 
 ---
 
@@ -145,4 +144,4 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 - **Hotspot defaults:** AP SSID changed from `CrossPoint-Reader` to `Ink-Bible`; mDNS hostname changed from `crosspoint` to `inkbible`.
 - **OTA updates:** `OtaUpdater.cpp` points to `scheblein/ink-bible` and looks for `ink-bible-<version>-<device>.bin`.
 - **Version & languages:** `platformio.ini` sets `version = 1.0.0` and `custom_i18n_builtin_langs = en`.
-- **CI & Releases:** Trimmed build matrix to Xteink targets (`x3-x4`, `x4pro`, `x4c`), removed unused CrossPoint workflows (`pr-firmware-links`, `pr-formatting-check`, `release-fonts`, `release_candidate`), and added auto-release on push to `master`.
+- **CI & Releases:** Builds all FreeInk-supported targets (`x3-x4`, `x4pro`, `x4c`, `sticky`, `papermono`, `metalio_eink4`, `eego_a4`, `picco`), removed unused CrossPoint workflows (`pr-firmware-links`, `pr-formatting-check`, `release-fonts`, `release_candidate`), and added auto-release on push to `master`.
