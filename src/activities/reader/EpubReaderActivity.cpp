@@ -51,7 +51,6 @@
 #include "SilentRestart.h"
 #include "activities/network/WifiSelectionActivity.h"
 #include "activities/settings/TextSettingsActivity.h"
-#include "activities/util/UserGuideActivity.h"
 #include "clippings/ClippingText.h"
 #include "clippings/ClippingsManager.h"
 #include "components/UITheme.h"
@@ -1348,15 +1347,6 @@ void EpubReaderActivity::onReaderMenuConfirm(EpubReaderMenuActivity::MenuAction 
     case EpubReaderMenuActivity::MenuAction::BROWSE_FILES: {
       activityManager.goToFileBrowser(bookPath.c_str());
       return;
-    }
-    case EpubReaderMenuActivity::MenuAction::USER_GUIDE: {
-      auto guide = makeUniqueNoThrow<UserGuideActivity>(renderer, mappedInput);
-      if (!guide) {
-        LOG_ERR("ERA", "OOM: UserGuideActivity");
-        break;
-      }
-      startActivityForResult(std::move(guide), [this](const ActivityResult&) { requestUpdate(); });
-      break;
     }
     case EpubReaderMenuActivity::MenuAction::SETTINGS_MENU: {
       activityManager.goToSettings();
