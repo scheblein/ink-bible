@@ -297,7 +297,10 @@ class EpubReaderActivity final : public ReaderActivity {
   bool remoteShortcut(bool readerMenu) override;
   bool handleHomeGesture() override;
   bool isAtEndOfBook() const override;
+  bool isCanonicalBible() const override;
   void onReturnFromEndOfBook() override;
+  void onGoToPassage() override;
+  void onStartFromBeginning() override;
 
   bool skipLoopDelay() override;
 

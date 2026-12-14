@@ -53,7 +53,10 @@ class ReaderActivity : public Activity {
   // A Bluetooth remote asks for the reader menu (true) or a new clipping (false).
   virtual bool remoteShortcut(bool /*readerMenu*/) { return false; }
   virtual bool isAtEndOfBook() const = 0;
+  virtual bool isCanonicalBible() const { return false; }
   virtual void onReturnFromEndOfBook() {}
+  virtual void onGoToPassage() { onGoHome(); }
+  virtual void onStartFromBeginning() {}
 
   virtual void renderBook() = 0;
   virtual void applyInitialOrientation();

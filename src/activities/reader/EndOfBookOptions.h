@@ -15,17 +15,18 @@ class MappedInputManager;
 // plain-title look and behavior.
 class EndOfBookOptions : private UiAppHost {
  public:
-  enum class Action { None, Redraw, OpenBook, GoHome, LastPage };
+  enum class Action { None, Redraw, OpenBook, GoHome, GoToPassage, StartFromBeginning, LastPage };
 
   static constexpr size_t MAX_SUGGESTIONS = 3;
 
   explicit EndOfBookOptions(GfxRenderer& renderer);
 
-  // Scans the book's folder for suggestions; no-op when already loaded. Call ONLY from
-  // the reader's render() (the render task, serialized by RenderLock) — the loaded flag
-  // is the release/acquire publication point that lets the main task read the finished
+  // Scans the book's folder for suggestions (or builds Bible navigation rows when
+  // bibleMode is true); no-op when already loaded. Call ONLY from the reader's
+  // render() (the render task, serialized by RenderLock) — the loaded flag is the
+  // release/acquire publication point that lets the main task read the finished
   // list safely.
-  void loadOnce(const std::string& currentBookPath);
+  void loadOnce(const std::string& currentBookPath, bool bibleMode = false);
 
   // True when the suggestion menu is showing and should own the reader's input.
   bool menuActive() const;
@@ -52,6 +53,7 @@ class EndOfBookOptions : private UiAppHost {
   std::string folder;
   // Written by the render task in loadOnce(), immutable afterwards; the main task only
   // reads it after isLoaded is observed true (acquire), so no further locking is needed.
+  bool bibleMode = false;
   std::vector<std::string> names;
   // Main-task selection updates may overlap a repaint on the render task.
   std::atomic<int> selector{0};

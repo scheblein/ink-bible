@@ -1,6 +1,6 @@
 # Ink Bible
 
-**Ink Bible** is an all-in-one, dedicated handheld **NET Bible (New English Translation)** firmware for the **Xteink X3 and X4** e-paper readers (and other FreeInk-supported ESP32 devices).
+**Ink Bible** is an all-in-one, dedicated handheld **NET Bible (New English Translation)** firmware for **FreeInk-supported e-paper devices** (including Xteink X3, X4, X4 Pro, and more).
 
 The complete **66-book, 1,189-chapter, 31,102-verse NET Bible** is compiled directly into the firmware flash image (`firmware.bin`) — no `.epub` files need to be copied to the SD card. Power on the device and it opens straight into Scripture with a fast 3-stage **Book → Chapter → Verse** passage picker.
 
@@ -33,7 +33,7 @@ The complete **66-book, 1,189-chapter, 31,102-verse NET Bible** is compiled dire
 
 ---
 
-## Quick Controls Reference (Xteink X3 / X4)
+## Quick Controls Reference (Button Devices)
 
 | Action | Button / Gesture |
 | --- | --- |

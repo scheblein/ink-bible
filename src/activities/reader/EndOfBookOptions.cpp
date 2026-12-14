@@ -30,14 +30,17 @@ std::string displayName(const std::string& filename) {
 
 EndOfBookOptions::EndOfBookOptions(GfxRenderer& renderer) : UiAppHost(renderer), renderer(renderer) {}
 
-void EndOfBookOptions::loadOnce(const std::string& currentBookPath) {
+void EndOfBookOptions::loadOnce(const std::string& currentBookPath, const bool isBible) {
   if (isLoaded.load(std::memory_order_acquire)) {
     return;
   }
-  folder = FsHelpers::extractFolderPath(currentBookPath);
-  names = NextBookFinder::findNextBooks(currentBookPath, MAX_SUGGESTIONS);
+  bibleMode = isBible;
   selector.store(0, std::memory_order_relaxed);
-  if (!names.empty()) {
+  if (!bibleMode) {
+    folder = FsHelpers::extractFolderPath(currentBookPath);
+    names = NextBookFinder::findNextBooks(currentBookPath, MAX_SUGGESTIONS);
+  }
+  if (bibleMode || !names.empty()) {
     // One-time app setup on the render task, before the first render/route.
     resetUi();
     app.on(ACTION_ROW, &EndOfBookOptions::onRowEvent, this);
@@ -49,10 +52,24 @@ void EndOfBookOptions::loadOnce(const std::string& currentBookPath) {
   isLoaded.store(true, std::memory_order_release);
 }
 
-// Populates rowLabels/rowItems from names + the trailing "Home" row. Called
-// once here since names never changes after loadOnce() completes.
+// Populates rowLabels/rowItems from names + the trailing "Home" row (or fixed
+// Bible actions in bibleMode). Called once here since rows never change after
+// loadOnce() completes.
 void EndOfBookOptions::buildRowItems() {
   rowCount = 0;
+  if (bibleMode) {
+    const char* const labels[] = {tr(STR_GO_TO_PASSAGE), tr(STR_EOB_START_GENESIS)};
+    for (const char* label : labels) {
+      if (rowCount >= MAX_ROWS) break;
+      rowLabels[rowCount] = label;
+      fui::ListItem item;
+      item.label = rowLabels[rowCount].c_str();
+      item.actionValue = static_cast<int16_t>(rowCount);
+      rowItems[rowCount] = item;
+      rowCount++;
+    }
+    return;
+  }
   for (const auto& name : names) {
     if (rowCount >= MAX_ROWS) break;
     rowLabels[rowCount] = displayName(name);
@@ -72,7 +89,9 @@ void EndOfBookOptions::buildRowItems() {
   }
 }
 
-bool EndOfBookOptions::menuActive() const { return isLoaded.load(std::memory_order_acquire) && !names.empty(); }
+bool EndOfBookOptions::menuActive() const {
+  return isLoaded.load(std::memory_order_acquire) && (bibleMode || !names.empty());
+}
 
 std::string EndOfBookOptions::fullPath(const size_t index) const {
   if (index >= names.size()) {
@@ -83,7 +102,7 @@ std::string EndOfBookOptions::fullPath(const size_t index) const {
 
 void EndOfBookOptions::onRowEvent(const fui::ActionEvent& event, void* user) {
   auto* self = static_cast<EndOfBookOptions*>(user);
-  if (event.value < 0 || event.value > static_cast<int16_t>(self->names.size())) return;
+  if (event.value < 0 || event.value >= static_cast<int16_t>(self->rowCount)) return;
   self->selector.store(event.value, std::memory_order_relaxed);
   // The tapped row leaves this screen (open book or home); a lingering flash
   // would gray an unrelated element on the next render.
@@ -92,6 +111,19 @@ void EndOfBookOptions::onRowEvent(const fui::ActionEvent& event, void* user) {
 }
 
 EndOfBookOptions::Action EndOfBookOptions::handleMenuInput(const MappedInputManager& input, std::string* openPath) {
+  const auto activateRow = [&](const int row) -> Action {
+    if (bibleMode) {
+      return row == 0 ? Action::GoToPassage : Action::StartFromBeginning;
+    }
+    if (row < static_cast<int>(names.size())) {
+      if (openPath) {
+        *openPath = fullPath(row);
+      }
+      return Action::OpenBook;
+    }
+    return Action::GoHome;  // "Home" entry
+  };
+
   // Touch goes through the FreeInkApp: render() registered the row hit rects;
   // route the snapshot and let onRowEvent record the tapped row.
   tappedRow = -1;
@@ -100,13 +132,7 @@ EndOfBookOptions::Action EndOfBookOptions::handleMenuInput(const MappedInputMana
   // app.on(ACTION_ROW, ...)), which sets tappedRow, so it flags this as always false.
   // cppcheck-suppress knownConditionTrueFalse
   if (route && tappedRow >= 0) {
-    if (tappedRow < static_cast<int>(names.size())) {
-      if (openPath) {
-        *openPath = fullPath(tappedRow);
-      }
-      return Action::OpenBook;
-    }
-    return Action::GoHome;  // "Home" row tapped
+    return activateRow(tappedRow);
   }
   if (route.routed && app.invalidated()) {
     return Action::Redraw;
@@ -114,13 +140,7 @@ EndOfBookOptions::Action EndOfBookOptions::handleMenuInput(const MappedInputMana
 
   const int selectedIndex = selector.load(std::memory_order_relaxed);
   if (input.wasReleased(MappedInputManager::Button::Confirm)) {
-    if (selectedIndex < static_cast<int>(names.size())) {
-      if (openPath) {
-        *openPath = fullPath(selectedIndex);
-      }
-      return Action::OpenBook;
-    }
-    return Action::GoHome;  // "Home" entry selected
+    return activateRow(selectedIndex);
   }
 
   // Short-press Back returns to the last page; a long press falls through to the
@@ -139,7 +159,7 @@ EndOfBookOptions::Action EndOfBookOptions::handleMenuInput(const MappedInputMana
   const auto triggered = [&](const MappedInputManager::Button button) {
     return usePress ? input.wasPressed(button) : input.wasReleased(button);
   };
-  const int itemCount = static_cast<int>(names.size()) + 1;  // + "Home" entry
+  const int itemCount = static_cast<int>(rowCount);
   if (triggered(MappedInputManager::Button::NavPrevious)) {
     selector.store(ButtonNavigator::previousIndex(selectedIndex, itemCount), std::memory_order_relaxed);
     return Action::Redraw;
@@ -199,7 +219,8 @@ void EndOfBookOptions::render(GfxRenderer& renderer, const MappedInputManager& i
   const int titleY = safe.y + safe.height / 8;
   const int subtitleY = titleY + renderer.getLineHeight(UI_12_FONT_ID) + metrics.verticalSpacing;
 
-  UITheme::drawCenteredText(renderer, safe, UI_12_FONT_ID, titleY, tr(STR_END_OF_BOOK), true, EpdFontFamily::BOLD);
+  UITheme::drawCenteredText(renderer, safe, UI_12_FONT_ID, titleY,
+                            bibleMode ? tr(STR_END_OF_BIBLE) : tr(STR_END_OF_BOOK), true, EpdFontFamily::BOLD);
   UITheme::drawCenteredText(renderer, safe, UI_10_FONT_ID, subtitleY, tr(STR_EOB_CONTINUE_WITH));
 
   // The list renders through the FreeInkApp so its rows register touch hit
