@@ -184,6 +184,12 @@ bool ReaderActivity::handleEndOfBookMenu(const bool suppressConfirmRelease) {
     case EndOfBookOptions::Action::GoHome:
       activityManager.goToFileBrowser(bookPath.c_str());
       return true;
+    case EndOfBookOptions::Action::GoToPassage:
+      onGoToPassage();
+      return true;
+    case EndOfBookOptions::Action::StartFromBeginning:
+      onStartFromBeginning();
+      return true;
     case EndOfBookOptions::Action::LastPage:
       onReturnFromEndOfBook();
       requestUpdate();
@@ -246,7 +252,7 @@ void ReaderActivity::render(RenderLock&&) {
     }
     renderer.clearScreen();
     if (endOfBookOptions) {
-      endOfBookOptions->loadOnce(bookPath);
+      endOfBookOptions->loadOnce(bookPath, isCanonicalBible());
       // Release-publish AFTER loadOnce() so the main task's acquire load can't
       // observe an object whose names/selector are still being populated.
       endOfBookOptionsReady.store(true, std::memory_order_release);

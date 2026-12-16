@@ -34,7 +34,6 @@ class EpubReaderMenuActivity final : public UiListActivity {
     DICTIONARY,
     FILE_TRANSFER,
     BROWSE_FILES,
-    USER_GUIDE,
     SETTINGS_MENU
   };
 

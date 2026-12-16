@@ -51,7 +51,6 @@
 #include "SilentRestart.h"
 #include "activities/network/WifiSelectionActivity.h"
 #include "activities/settings/TextSettingsActivity.h"
-#include "activities/util/UserGuideActivity.h"
 #include "clippings/ClippingText.h"
 #include "clippings/ClippingsManager.h"
 #include "components/UITheme.h"
@@ -1162,7 +1161,7 @@ void EpubReaderActivity::openChapterSelection(const bool reopenMenuOnCancel) {
     RenderLock lock;
     settleOverlayRefresh();
     if (epub && epub->getSpineItemsCount() == BibleCanon::TOTAL_CHAPTER_COUNT) {
-      tocIndex = currentSpineIndex;
+      tocIndex = std::min(currentSpineIndex, BibleCanon::TOTAL_CHAPTER_COUNT - 1);
     } else {
       tocIndex = currentTocIndex();
     }
@@ -1348,15 +1347,6 @@ void EpubReaderActivity::onReaderMenuConfirm(EpubReaderMenuActivity::MenuAction 
     case EpubReaderMenuActivity::MenuAction::BROWSE_FILES: {
       activityManager.goToFileBrowser(bookPath.c_str());
       return;
-    }
-    case EpubReaderMenuActivity::MenuAction::USER_GUIDE: {
-      auto guide = makeUniqueNoThrow<UserGuideActivity>(renderer, mappedInput);
-      if (!guide) {
-        LOG_ERR("ERA", "OOM: UserGuideActivity");
-        break;
-      }
-      startActivityForResult(std::move(guide), [this](const ActivityResult&) { requestUpdate(); });
-      break;
     }
     case EpubReaderMenuActivity::MenuAction::SETTINGS_MENU: {
       activityManager.goToSettings();
@@ -1648,12 +1638,35 @@ bool EpubReaderActivity::handleHomeGesture() {
 
 bool EpubReaderActivity::isAtEndOfBook() const { return epub && currentSpineIndex >= epub->getSpineItemsCount(); }
 
+bool EpubReaderActivity::isCanonicalBible() const {
+  return epub && epub->getSpineItemsCount() == BibleCanon::TOTAL_CHAPTER_COUNT;
+}
+
 void EpubReaderActivity::onReturnFromEndOfBook() {
   if (epub && epub->getSpineItemsCount() > 0) {
     currentSpineIndex = epub->getSpineItemsCount() - 1;
     nextPageNumber = 0;
     pendingPageJump = std::numeric_limits<uint16_t>::max();
   }
+}
+
+void EpubReaderActivity::onGoToPassage() { openChapterSelection(false); }
+
+void EpubReaderActivity::onStartFromBeginning() {
+  if (!epub || epub->getSpineItemsCount() == 0) return;
+  activePlanDay = -1;
+  activePlanItem = -1;
+  activePlanSpine = -1;
+  {
+    RenderLock lock;
+    clearDeferredReposition();
+    currentSpineIndex = 0;
+    pendingAnchor.clear();
+    nextPageNumber = 0;
+    section.reset();
+  }
+  clearEndOfBookOptionsIfNeeded();
+  requestUpdate();
 }
 
 // A started build runs to the end of the chapter, one bounded step per idle loop frame, so the
