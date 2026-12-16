@@ -1,6 +1,6 @@
 # Changes from CrossPoint 2.0.0 to Ink Bible
 
-This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **Ink Bible** (currently `1.1.1`) on `develop`.
+This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **Ink Bible** (currently `1.1.2`) on `develop`.
 
 ---
 
@@ -144,5 +144,5 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 - **Branding:** Renamed UI strings, logo (`src/images/logo.svg`, `Logo120.h`), Web UI pages/titles/logs, and UDP discovery (`inkbible`) to **Ink Bible**.
 - **Hotspot defaults:** AP SSID changed from `CrossPoint-Reader` to `Ink-Bible`; mDNS hostname changed from `crosspoint` to `inkbible`.
 - **OTA updates:** `OtaUpdater.cpp` points to `scheblein/ink-bible` and looks for `ink-bible-<version>-<device>.bin`.
-- **Version & languages:** `platformio.ini` sets `version = 1.1.1` and `custom_i18n_builtin_langs = en`.
+- **Version & languages:** `platformio.ini` sets `version = 1.1.2` and `custom_i18n_builtin_langs = en`.
 - **CI & Releases:** Builds all FreeInk-supported targets (`x3-x4`, `x4pro`, `x4c`, `sticky`, `papermono`, `metalio_eink4`, `eego_a4`, `picco`), removed unused CrossPoint workflows (`pr-firmware-links`, `pr-formatting-check`, `release-fonts`, `release_candidate`), and added auto-release on push to `master`.
