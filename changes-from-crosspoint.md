@@ -1,6 +1,6 @@
-# Changes from CrossPoint 2.0.0 to Ink Bible 1.0.0
+# Changes from CrossPoint 2.0.0 to Ink Bible
 
-This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **Ink Bible `1.0.0`** on `develop`.
+This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **Ink Bible** (currently `1.1.2`) on `develop`.
 
 ---
 
@@ -8,7 +8,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 ### Boot & Top-Level Flow
 
-| Area | CrossPoint 2.0.0 | Ink Bible 1.0.0 |
+| Area | CrossPoint 2.0.0 | Ink Bible |
 | --- | --- | --- |
 | First boot | Boots to **Home** screen (`HomeActivity`) | Boots to **Welcome to Ink Bible** (`UserGuideActivity` in welcome mode) |
 | Normal boot / `goHome()` | Opens **Home** screen (Library, Files, OPDS, File Transfer, Settings) | Opens the current Bible directly in the reader (or the built-in NET Bible if none is open) |
@@ -19,7 +19,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 ### Reader Menu (`EpubReaderMenuActivity`)
 
-| Item | CrossPoint 2.0.0 | Ink Bible 1.0.0 |
+| Item | CrossPoint 2.0.0 | Ink Bible |
 | --- | --- | --- |
 | Passage / Chapter navigation | **Select Chapter** | Renamed to **Go to Passage** (opens 3-stage `Book → Chapter → Verse` picker for canonical Bibles) |
 | **Reading Plan** | — | **Added** (built-in BibleProject *"One Story That Leads to Jesus"* 358-day plan with daily Psalm, manual check-off, and QR codes for 228 companion videos) |
@@ -32,7 +32,6 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 | **Text Settings** | Kept | Kept |
 | **Switch Bible** | — | **Removed** (focused on built-in NET Bible; hold Back at boot for File Browser escape hatch) |
 | **Settings** | — | **Added** (opens `SettingsListActivity` directly from the reader) |
-| **User Guide** | — | **Added** (opens on-device 4-page `UserGuideActivity`) |
 | **Lookup (Dictionary)** | Shown when a dictionary is selected | **Removed** |
 | **Auto Page Turn** | Present | **Removed** |
 | **Go to Percent** | Present | **Removed** |
@@ -46,7 +45,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 ### Chapter / Passage Picker (`EpubReaderChapterSelectionActivity`)
 
-| CrossPoint 2.0.0 | Ink Bible 1.0.0 |
+| CrossPoint 2.0.0 | Ink Bible |
 | --- | --- |
 | Flat EPUB table of contents list (**Select Chapter**) | Detects 1,189-chapter canonical Bibles (`BibleCanon::TOTAL_CHAPTER_COUNT`) and switches to a 3-stage picker: **Select Book** (66 books with chapter counts) → **Chapter** → **Verse** |
 
@@ -54,7 +53,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 ### Settings Top-Level Sections (`SettingsListActivity`)
 
-| CrossPoint 2.0.0 (6 sections) | Ink Bible 1.0.0 (5 sections) |
+| CrossPoint 2.0.0 (6 sections) | Ink Bible (5 sections) |
 | --- | --- |
 | General | General |
 | Display | Display |
@@ -108,7 +107,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 ### File Transfer / Network Mode Menu (`NetworkModeSelectionActivity`)
 
-| Item | CrossPoint 2.0.0 | Ink Bible 1.0.0 |
+| Item | CrossPoint 2.0.0 | Ink Bible |
 | --- | --- | --- |
 | **Join Network** | Present | Kept |
 | **Calibre Wireless** | Present | **Removed** |
@@ -119,7 +118,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 ## 2. Reader Controls & Default Settings
 
-| Control / Setting | CrossPoint 2.0.0 | Ink Bible 1.0.0 |
+| Control / Setting | CrossPoint 2.0.0 | Ink Bible |
 | --- | --- | --- |
 | **Side Up / Down (hold)** (`longPressButtonBehavior`) | Default: `Off` | Default: **Chapter Skip** |
 | **Front Left / Right** (`frontLeftRightBehavior`) | Always page turn | Default: **Chapter / Book** (short = chapter, hold = book; configurable to `Page turn` or `Links and Footnotes` in Settings → Controls) |
@@ -135,7 +134,8 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 - **Built-in NET Bible:** Generated at build time via `scripts/generate_net_bible_epub.py` and embedded in firmware (`lib/BibleCanon/BibleCanon.h`, `NetBibleData.cpp`).
 - **USFM footnotes & verse navigation:** Extended `ChapterHtmlSlimParser`, `BookMetadataCache`, and `Epub` to support Bible verse anchors and study-note footnotes cleanly.
-- **User Guide & Welcome screen:** Replaced `USER_GUIDE.md` with an Ink Bible-specific guide and added on-device `UserGuideActivity` (`src/activities/util/UserGuideActivity.cpp`) shown on first boot (`APP_STATE.welcomeShown`) with tailored copy for button (X3/X4) and touch (X4 Pro) devices, accessible anytime from **Reader Menu → User Guide** or **Settings → System → User Guide**.
+- **User Guide & Welcome screen:** Replaced `USER_GUIDE.md` with an Ink Bible-specific guide and added on-device `UserGuideActivity` (`src/activities/util/UserGuideActivity.cpp`) shown on first boot (`APP_STATE.welcomeShown`) with tailored copy for button (X3/X4) and touch (X4 Pro) devices, accessible anytime from **Settings → System → User Guide**.
+- **End of Bible screen:** For canonical 1,189-chapter Bibles, `EndOfBookOptions` skips SD next-book scanning and shows **End of Bible** with **Go to Passage** and **Start from Genesis 1** options instead of sibling-book suggestions.
 
 ---
 
@@ -144,5 +144,5 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 - **Branding:** Renamed UI strings, logo (`src/images/logo.svg`, `Logo120.h`), Web UI pages/titles/logs, and UDP discovery (`inkbible`) to **Ink Bible**.
 - **Hotspot defaults:** AP SSID changed from `CrossPoint-Reader` to `Ink-Bible`; mDNS hostname changed from `crosspoint` to `inkbible`.
 - **OTA updates:** `OtaUpdater.cpp` points to `scheblein/ink-bible` and looks for `ink-bible-<version>-<device>.bin`.
-- **Version & languages:** `platformio.ini` sets `version = 1.0.0` and `custom_i18n_builtin_langs = en`.
-- **CI & Releases:** Trimmed build matrix to Xteink targets (`x3-x4`, `x4pro`, `x4c`), removed unused CrossPoint workflows (`pr-firmware-links`, `pr-formatting-check`, `release-fonts`, `release_candidate`), and added auto-release on push to `master`.
+- **Version & languages:** `platformio.ini` sets `version = 1.1.2` and `custom_i18n_builtin_langs = en`.
+- **CI & Releases:** Builds all FreeInk-supported targets (`x3-x4`, `x4pro`, `x4c`, `sticky`, `papermono`, `metalio_eink4`, `eego_a4`, `picco`), removed unused CrossPoint workflows (`pr-firmware-links`, `pr-formatting-check`, `release-fonts`, `release_candidate`), and added auto-release on push to `master`.

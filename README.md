@@ -1,6 +1,6 @@
 # Ink Bible
 
-**Ink Bible** is an all-in-one, dedicated handheld **NET Bible (New English Translation)** firmware for the **Xteink X3 and X4** e-paper readers (and other FreeInk-supported ESP32 devices).
+**Ink Bible** is an all-in-one, dedicated handheld **NET Bible (New English Translation)** firmware for **FreeInk-supported e-paper devices** (including Xteink X3, X4, X4 Pro, and more).
 
 The complete **66-book, 1,189-chapter, 31,102-verse NET Bible** is compiled directly into the firmware flash image (`firmware.bin`) — no `.epub` files need to be copied to the SD card. Power on the device and it opens straight into Scripture with a fast 3-stage **Book → Chapter → Verse** passage picker.
 
@@ -9,7 +9,7 @@ The complete **66-book, 1,189-chapter, 31,102-verse NET Bible** is compiled dire
 ## Key Features
 
 - **All-in-One Flash-Embedded NET Bible**: The entire 66-book Protestant canon (`lib/BibleCanon/NetBibleData.generated.cpp`, ~1.56 MB compressed in `.rodata`) streams directly from internal flash on demand. An SD card is used only for saving reading progress, layout caches, bookmarks, reading plan progress, and custom fonts. *(If you ever place a custom `/bible.epub` on the SD card, it overrides the built-in flash text.)*
-- **Direct-to-Scripture Startup & On-Device Guide**: First boot opens a run-once **Welcome** quick-start card before jumping straight to Genesis 1; subsequent boots resume your last reading position. Reopen the full **User Guide** anytime via **Reader Menu → User Guide** or **Settings → System → User Guide**. Holding **Back** during startup opens the SD Card File Browser at `/`.
+- **Direct-to-Scripture Startup & On-Device Guide**: First boot opens a run-once **Welcome** quick-start card before jumping straight to Genesis 1; subsequent boots resume your last reading position. Reopen the full **User Guide** anytime via **Settings → System → User Guide**. Holding **Back** during startup opens the SD Card File Browser at `/`.
 - **3-Stage Passage Picker (`Book → Chapter → Verse`)**:
   - Press **Confirm** (short press) while reading — or select **Go to Passage** from the Reader Menu (hold **Confirm**) — to open the canonical picker:
     1. **Select Book** (Genesis – Revelation, with chapter counts)
@@ -33,7 +33,7 @@ The complete **66-book, 1,189-chapter, 31,102-verse NET Bible** is compiled dire
 
 ---
 
-## Quick Controls Reference (Xteink X3 / X4)
+## Quick Controls Reference (Button Devices)
 
 | Action | Button / Gesture |
 | --- | --- |
@@ -44,7 +44,7 @@ The complete **66-book, 1,189-chapter, 31,102-verse NET Bible** is compiled dire
 | **Reader Menu** | Long-press **Confirm** |
 | **Bookmarks (Hop Between Passages)** | Short-press **Back** (or Reader Menu → **Bookmarks**) |
 | **Toggle Bookmark** | Long-press **Back** (or Reader Menu → **Toggle Bookmark**) |
-| **User Guide** | Reader Menu → **User Guide** (or Settings → System → **User Guide**) |
+| **User Guide** | Settings → System → **User Guide** |
 | **Footnotes (on Bibles with notes)** | Reader Menu → **Links and Footnotes** (or set Front Left / Right to Links and Footnotes in Controls); short-press **Back** to return |
 | **Sleep / Wake** | Long-press **Power** |
 
