@@ -87,7 +87,8 @@ bool belongsToControlsGroup(const SettingInfo& setting, ControlsGroup group) {
     case ControlsGroup::Power:
       return power;
     case ControlsGroup::Front:
-      return shared || menu || field == &CrossPointSettings::frontButtonFollowOrientation ||
+      return shared || menu || field == &CrossPointSettings::frontLeftRightBehavior ||
+             field == &CrossPointSettings::frontButtonFollowOrientation ||
              field == &CrossPointSettings::backShortToFileBrowser;
     case ControlsGroup::Side:
       return shared || field == &CrossPointSettings::sideButtonLayout ||

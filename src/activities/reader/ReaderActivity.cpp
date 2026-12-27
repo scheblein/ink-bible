@@ -142,10 +142,13 @@ void ReaderActivity::flushReaderSession() {
   const bool subscribed = pluginevents::anySubscriber(pluginevents::Event::ReaderSession);
   const bool binaryMatch = KOREADER_STORE.getMatchMethod() == DocumentMatchMethod::BINARY;
   const std::string document = (subscribed || binaryMatch) ? KOReaderDocumentId::calculate(bookPath) : std::string();
-  readingSessionLog::append(binaryMatch ? document : KOReaderDocumentId::calculateFromFilename(bookPath), bookPath,
-                            getBookTitle(), readerSession.startTime(), readerSession.startFromChip(),
-                            readerSession.durationSeconds(), readerSession.startProgressBp(),
-                            readerSession.endProgressBp());
+  // Ink Bible has no sync server, so the log would only grow on the SD card.
+  if (KOREADER_STORE.hasCredentials()) {
+    readingSessionLog::append(binaryMatch ? document : KOReaderDocumentId::calculateFromFilename(bookPath), bookPath,
+                              getBookTitle(), readerSession.startTime(), readerSession.startFromChip(),
+                              readerSession.durationSeconds(), readerSession.startProgressBp(),
+                              readerSession.endProgressBp());
+  }
 
   const bool validDocument =
       document.size() == 32 && std::all_of(document.begin(), document.end(), [](const unsigned char c) {

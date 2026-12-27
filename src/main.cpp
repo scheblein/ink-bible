@@ -420,8 +420,7 @@ void enterDeepSleep(bool fromTimeout = false) {
   HalPowerManager::Lock powerLock;  // Ensure we are at normal CPU frequency for sleep preparation
   APP_STATE.lastSleepFromReader = activityManager.isReaderActivity();
 
-  // Light off first: plugin delivery and Sync On Sleep below can hold the device
-  // awake for a long time. SETTINGS.frontlightOn keeps the preference for wake.
+  // Light off first. SETTINGS.frontlightOn keeps the preference for wake.
   Frontlight.setOn(false);
 
   // Sleep may end in a power-off (battery death, latch); persist the clock
@@ -783,7 +782,7 @@ void setup() {
     APP_STATE.saveToFile();
     activityManager.goToFileBrowser("/");
   } else if (!APP_STATE.welcomeShown) {
-    activityManager.goToWelcome(needsWakeRefresh);
+    activityManager.goToWelcome(cleanInitialHome);
   } else if (APP_STATE.openEpubPath.empty() || !APP_STATE.lastSleepFromReader) {
     activityManager.goHome(HomeMenuItem::NONE, cleanInitialHome);
   } else {

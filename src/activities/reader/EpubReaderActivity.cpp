@@ -1040,8 +1040,8 @@ void EpubReaderActivity::loop() {
     }
     // A finished plan chapter is handled on the next loop(), outside the render lock.
     if (pendingPlanChapterComplete) {
-      queued = 0;
-      held = 0;
+      pendingManualTurnTouch = false;
+      return 0;
     }
     readerSession.noteTurn(forward, succeeded);
     queuedTurnTouch = succeeded && pendingManualTurnTouch;

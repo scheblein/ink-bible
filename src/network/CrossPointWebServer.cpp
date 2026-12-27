@@ -319,7 +319,6 @@ class CrossPointWebServer::RouteHandler final : public RequestHandler {
         {"/api/fonts/upload", HTTP_POST, [](S& s) { s.handleFontUpload(); }, [](S& s) { s.handleFontUploadData(); }},
         {"/api/fonts/delete", HTTP_POST, [](S& s) { s.handleFontDelete(); }, nullptr},
 
-
         {"/api/wifi", HTTP_GET, [](S& s) { s.handleGetWifiNetworks(); }, nullptr},
         {"/api/wifi", HTTP_POST, [](S& s) { s.handlePostWifiNetwork(); }, nullptr},
         {"/api/wifi/delete", HTTP_POST, [](S& s) { s.handleDeleteWifiNetwork(); }, nullptr},
@@ -1607,7 +1606,6 @@ void CrossPointWebServer::handlePostSettings() {
   }
 
   const auto& settings = getSettingsList(&sdFontSystem.registry(), nullptr);
-  int applied = 0;
 
   // Checked before any setting changes: the copy into a fixed buffer would silently cut a
   // long value, or one with an embedded NUL.
