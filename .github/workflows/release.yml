@@ -1,103 +1,21 @@
 name: Compile Release
 
-# Build and attach firmware when a release is published manually, or auto-create
-# and publish a release (tagged from platformio.ini without a 'v' prefix) when
-# a PR is merged to master with a new version.
+# Build and attach firmware only after a release is published. The release tag
+# supplies both the source revision and the version in each asset name.
 
 on:
   release:
     types: [published]
-  push:
-    branches: [master]
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.event_name }}-${{ github.event.release.tag_name || github.ref }}
+  group: release-${{ github.event.release.tag_name }}
   cancel-in-progress: false
 
 jobs:
-  prepare:
-    runs-on: ubuntu-latest
-    outputs:
-      should_build: ${{ steps.meta.outputs.should_build }}
-      tag: ${{ steps.meta.outputs.tag }}
-      ref: ${{ steps.meta.outputs.ref }}
-      prerelease: ${{ steps.meta.outputs.prerelease }}
-      create_release: ${{ steps.meta.outputs.create_release }}
-    steps:
-      - name: Checkout repository
-        if: github.event_name == 'push'
-        uses: actions/checkout@v6
-
-      - name: Resolve release metadata
-        id: meta
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT_NAME: ${{ github.event_name }}
-          EVENT_TAG: ${{ github.event.release.tag_name }}
-          EVENT_PRERELEASE: ${{ github.event.release.prerelease }}
-        run: |
-          set -euo pipefail
-          if [ "$EVENT_NAME" = "release" ]; then
-            echo "should_build=true" >> "$GITHUB_OUTPUT"
-            echo "tag=$EVENT_TAG" >> "$GITHUB_OUTPUT"
-            echo "ref=$EVENT_TAG" >> "$GITHUB_OUTPUT"
-            echo "prerelease=${EVENT_PRERELEASE:-false}" >> "$GITHUB_OUTPUT"
-            echo "create_release=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          version="$(sed -n 's/^version = //p' platformio.ini | head -n1)"
-          if [ -z "$version" ]; then
-            echo "Could not read version from platformio.ini" >&2
-            exit 1
-          fi
-
-          release_exists() {
-            local tag="$1"
-            local status
-            status="$(curl -sS -o /dev/null -w '%{http_code}' \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/releases/tags/${tag}")"
-            if [ "$status" = "200" ]; then
-              return 0
-            elif [ "$status" = "404" ]; then
-              return 1
-            else
-              echo "Unexpected GitHub API status ($status) checking release '$tag'" >&2
-              exit 1
-            fi
-          }
-
-          if release_exists "$version"; then
-            echo "Release for version $version already exists; skipping auto-release."
-            echo "should_build=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          # Guard against a pre-existing git tag pointing at a different commit
-          # (gh release create ignores --target when the tag already exists).
-          tag_refs="$(git ls-remote --tags origin "refs/tags/${version}" "refs/tags/${version}^{}")"
-          if [ -n "$tag_refs" ]; then
-            tag_sha="$(printf '%s\n' "$tag_refs" | awk '/\^\{\}$/ {peeled=$1} !/\^\{\}$/ {direct=$1} END {print (peeled ? peeled : direct)}')"
-            if [ "$tag_sha" != "$GITHUB_SHA" ]; then
-              echo "Tag '$version' already exists at $tag_sha (expected $GITHUB_SHA); refusing to publish mismatched assets." >&2
-              exit 1
-            fi
-          fi
-
-          echo "should_build=true" >> "$GITHUB_OUTPUT"
-          echo "tag=$version" >> "$GITHUB_OUTPUT"
-          echo "ref=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
-          echo "prerelease=false" >> "$GITHUB_OUTPUT"
-          echo "create_release=true" >> "$GITHUB_OUTPUT"
-
   build-release:
-    needs: prepare
-    if: needs.prepare.outputs.should_build == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -127,22 +45,30 @@ jobs:
           - release_env: picco-gh_release
             rc_env: picco-gh_release_rc
             device: picco
+          - release_env: onepage-gh_release
+            rc_env: onepage-gh_release_rc
+            device: onepage
+          - release_env: ws397-gh_release
+            rc_env: ws397-gh_release_rc
+            device: ws397
+    env:
+      PIO_CORE_VERSION: '6.1.19'
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ needs.prepare.outputs.ref }}
+          ref: ${{ github.event.release.tag_name }}
           submodules: recursive
 
       - name: Validate release version
         env:
-          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
-          IS_PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
+          version="${RELEASE_TAG#v}"
           configured_version="$(sed -n 's/^version = //p' platformio.ini | head -n1)"
-          if [ "$IS_PRERELEASE" = "true" ]; then
-            test "$RELEASE_TAG" = "${configured_version}rc"
+          if [ "${{ github.event.release.prerelease }}" = "true" ]; then
+            test "$version" = "${configured_version}rc"
           else
-            test "$RELEASE_TAG" = "$configured_version"
+            test "$version" = "$configured_version"
           fi
 
       - uses: actions/setup-python@v6
@@ -157,7 +83,7 @@ jobs:
 
       - name: Install PlatformIO Core
         run: |
-          uv pip install --system -U "pioarduino==6.1.19"
+          uv pip install --system -U https://github.com/pioarduino/platformio-core/archive/refs/tags/v${PIO_CORE_VERSION}.zip
           # platform-espressif32's builder/main.py imports these unconditionally; its own
           # penv bootstrap (builder/penv_setup.py) is supposed to install them automatically
           # but isn't picking them up reliably in this runner image, so pin them explicitly.
@@ -175,29 +101,30 @@ jobs:
 
       - name: Pin pioarduino core inside the platform penv
         env:
-          PIO_ENV: ${{ needs.prepare.outputs.prerelease == 'true' && matrix.rc_env || matrix.release_env }}
+          PIO_ENV: ${{ github.event.release.prerelease && matrix.rc_env || matrix.release_env }}
         run: |
           set -euo pipefail
           # Envs with custom_sdkconfig run a nested `pio run` from
           # ~/.platformio/penv. Keep that core on the same version as the outer core.
           # See https://github.com/pioarduino/platform-espressif32/issues/529
           pio pkg install -e "$PIO_ENV"
-          uv pip install --python ~/.platformio/penv/bin/python "pioarduino==6.1.19"
+          uv pip install --python ~/.platformio/penv/bin/python "pioarduino==${PIO_CORE_VERSION}"
           ~/.platformio/penv/bin/pio --version
 
       - name: Build Ink Bible
         env:
-          PIO_ENV: ${{ needs.prepare.outputs.prerelease == 'true' && matrix.rc_env || matrix.release_env }}
+          PIO_ENV: ${{ github.event.release.prerelease && matrix.rc_env || matrix.release_env }}
         run: |
           CROSSPOINT_RC_HASH="$(git rev-parse --short=7 HEAD)" pio run -e "$PIO_ENV" -j1
 
       - name: Prepare firmware asset
         id: asset
         env:
-          PIO_ENV: ${{ needs.prepare.outputs.prerelease == 'true' && matrix.rc_env || matrix.release_env }}
-          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          PIO_ENV: ${{ github.event.release.prerelease && matrix.rc_env || matrix.release_env }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          asset="ink-bible-${RELEASE_TAG}-${{ matrix.device }}.bin"
+          version="${RELEASE_TAG#v}"
+          asset="ink-bible-${version}-${{ matrix.device }}.bin"
           cp ".pio/build/${PIO_ENV}/firmware.bin" "$asset"
           echo "name=$asset" >> "$GITHUB_OUTPUT"
 
@@ -226,8 +153,7 @@ jobs:
           compression-level: 0
 
   publish-release:
-    needs: [prepare, build-release]
-    if: needs.prepare.outputs.should_build == 'true'
+    needs: build-release
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -239,25 +165,22 @@ jobs:
           pattern: ink-bible-*.bin
           merge-multiple: true
 
-      - name: Publish or attach firmware assets
+      - name: Download license asset
+        uses: actions/download-artifact@v4
+        with:
+          name: release-license
+          path: dist
+
+      - name: Attach firmware assets
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
-          RELEASE_REF: ${{ needs.prepare.outputs.ref }}
-          CREATE_RELEASE: ${{ needs.prepare.outputs.create_release }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          set -euo pipefail
-          for device in x3-x4 sticky x4pro x4c papermono metalio_eink4 eego_a4 picco; do
-            test -f "dist/ink-bible-${RELEASE_TAG}-${device}.bin"
+          version="${RELEASE_TAG#v}"
+          for device in x3-x4 sticky x4pro x4c papermono metalio_eink4 eego_a4 picco onepage ws397; do
+            test -f "dist/ink-bible-${version}-${device}.bin"
           done
-          test "$(find dist -maxdepth 1 -type f -name 'ink-bible-*.bin' | wc -l)" -eq 8
-          if [ "$CREATE_RELEASE" = "true" ]; then
-            gh release create "$RELEASE_TAG" dist/ink-bible-*.bin \
-              --repo "$GITHUB_REPOSITORY" \
-              --target "$RELEASE_REF" \
-              --title "$RELEASE_TAG" \
-              --generate-notes
-          else
-            gh release upload "$RELEASE_TAG" dist/ink-bible-*.bin \
-              --repo "$GITHUB_REPOSITORY" --clobber
-          fi
+          test "$(find dist -maxdepth 1 -type f -name 'ink-bible-*.bin' | wc -l)" -eq 10
+          test -s dist/LICENSE
+          gh release upload "$RELEASE_TAG" dist/ink-bible-*.bin dist/LICENSE \
+            --repo "$GITHUB_REPOSITORY" --clobber
