@@ -1,6 +1,6 @@
-# Changes from CrossPoint 2.0.0 to Ink Bible
+# Changes from CrossPoint 2.1.0 to Ink Bible
 
-This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **Ink Bible** (currently `1.1.2`) on `develop`.
+This document compares upstream **CrossPoint Reader `2.1.0`** (`67cd59b8`) to **Ink Bible** (currently `1.1.2`) on `develop`.
 
 ---
 
@@ -8,7 +8,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 ### Boot & Top-Level Flow
 
-| Area | CrossPoint 2.0.0 | Ink Bible |
+| Area | CrossPoint 2.1.0 | Ink Bible |
 | --- | --- | --- |
 | First boot | Boots to **Home** screen (`HomeActivity`) | Boots to **Welcome to Ink Bible** (`UserGuideActivity` in welcome mode) |
 | Normal boot / `goHome()` | Opens **Home** screen (Library, Files, OPDS, File Transfer, Settings) | Opens the current Bible directly in the reader (or the built-in NET Bible if none is open) |
@@ -19,7 +19,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 ### Reader Menu (`EpubReaderMenuActivity`)
 
-| Item | CrossPoint 2.0.0 | Ink Bible |
+| Item | CrossPoint 2.1.0 | Ink Bible |
 | --- | --- | --- |
 | Passage / Chapter navigation | **Select Chapter** | Renamed to **Go to Passage** (opens 3-stage `Book → Chapter → Verse` picker for canonical Bibles) |
 | **Reading Plan** | — | **Added** (built-in BibleProject *"One Story That Leads to Jesus"* 358-day plan with daily Psalm, manual check-off, and QR codes for 228 companion videos) |
@@ -45,7 +45,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 ### Chapter / Passage Picker (`EpubReaderChapterSelectionActivity`)
 
-| CrossPoint 2.0.0 | Ink Bible |
+| CrossPoint 2.1.0 | Ink Bible |
 | --- | --- |
 | Flat EPUB table of contents list (**Select Chapter**) | Detects 1,189-chapter canonical Bibles (`BibleCanon::TOTAL_CHAPTER_COUNT`) and switches to a 3-stage picker: **Select Book** (66 books with chapter counts) → **Chapter** → **Verse** |
 
@@ -53,7 +53,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 ### Settings Top-Level Sections (`SettingsListActivity`)
 
-| CrossPoint 2.0.0 (6 sections) | Ink Bible (5 sections) |
+| CrossPoint 2.1.0 (6 sections) | Ink Bible (5 sections) |
 | --- | --- |
 | General | General |
 | Display | Display |
@@ -74,7 +74,7 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 #### Display
 - **Trimmed Sleep Screen options:** Removed cover-based modes (`Cover`, `Cover + Custom`, `Cover + Transparent`); kept `Dark`, `Light`, `Custom`, `None`, `Quick Resume`, `Transparent`.
-- **Hidden (device & web):** **Sleep Cover Mode**, **Sleep Cover Filter**, **UI Theme**
+- **Hidden (device & web):** **Sleep Cover Mode**, **Sleep Cover Filter**, **UI Theme** (the 2.1.0 **UI Font** row sits under UI Theme, so it is hidden too)
 - **Hidden on X4 Pro / X4 Classic (device & web):** **Sunlight Fading Fix** (previously only hidden on device)
 - **Kept:** Sleep Timeout, Quick Resume Timeout, Refresh Frequency, Restore Light on Wake (frontlight boards)
 
@@ -93,21 +93,23 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 - **Hidden (device & web):** **Back short press to File Browser** (`backShortToFileBrowser`)
 - **Trimmed Home Button actions (`HomeButtonSettingsActivity`):** Removed `KOReader Sync`, `Dictionary`, and `Create Clipping` from Tap / Double Tap / Long Press choices; relabeled `Home` to **Bible / Passage** (opens Passage Picker in the reader and returns to the Bible from other screens).
 - **Trimmed Short Power Button actions:** Removed `KOReader Sync` and `Create Clipping`.
-- **Kept:** Front button follow orientation, Remap front buttons, Side button layout, Long-press behavior, Short power button, Power button footnote back, Double-click power frontlight (X4 Pro), Home button (boards with Home key), Touch controls (touch boards)
+- **Kept (2.1.0 groups):** **Front buttons** (Left / Right buttons, follow orientation, remap, long-press behavior), **Side buttons** (layout, follow orientation, long-press behavior), **Power button** (Short click; Double click where supported, defaulting to Frontlight on X4 Pro and EEGO A4), **Home button gestures** (boards with a Home key), **Taps and gestures** (touch boards), Tilt Page Turn
 
 #### Library (removed section)
-- **Hidden (device & web):** **Use Library Metadata**, **Remove Read Books from Recents**, **Move Finished Books to Read Folder**
+- **Hidden (device & web):** **Use Library Metadata**, **Hide New Files in Recent**, **Remove Read Books from Recents**, **Move Finished Books to Read Folder**
+- **Removed:** **Refresh Library** action
 
 #### Network / Connectivity
 - **Added:** **File Transfer** (`SettingAction::FileTransfer` — moved here since the Home screen was removed)
 - **Removed:** **KOReader Sync**, **OPDS Servers**, **Plugins** (removed from on-device Settings, Web Settings UI, and web server routes)
+- **File Transfer modes:** **Calibre Wireless** and **OPDS Browser** rows removed; Join Network, Create Hotspot, and USB Drive (supported boards) remain.
 - **Kept:** Wi-Fi Networks, Bluetooth Page Turner
 
 ---
 
 ### File Transfer / Network Mode Menu (`NetworkModeSelectionActivity`)
 
-| Item | CrossPoint 2.0.0 | Ink Bible |
+| Item | CrossPoint 2.1.0 | Ink Bible |
 | --- | --- | --- |
 | **Join Network** | Present | Kept |
 | **Calibre Wireless** | Present | **Removed** |
@@ -118,10 +120,10 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 
 ## 2. Reader Controls & Default Settings
 
-| Control / Setting | CrossPoint 2.0.0 | Ink Bible |
+| Control / Setting | CrossPoint 2.1.0 | Ink Bible |
 | --- | --- | --- |
 | **Side Up / Down (hold)** (`longPressButtonBehavior`) | Default: `Off` | Default: **Chapter Skip** |
-| **Front Left / Right** (`frontLeftRightBehavior`) | Always page turn | Default: **Chapter / Book** (short = chapter, hold = book; configurable to `Page turn` or `Links and Footnotes` in Settings → Controls) |
+| **Front Left / Right** (`frontLeftRightBehavior`) | Always page turn | Default: **Chapter / Book** (short = chapter, hold = book; configurable to `Page turn` or `Links and Footnotes` in Settings → Controls → Front buttons) |
 | **Front button follow orientation** (`frontButtonFollowOrientation`) | Default: `Off` | Default: **On** (rotates directional front/side controls to match screen orientation) |
 | **Confirm (short press)** | Opens Reader Menu | Opens **Passage Picker** (`Book → Chapter → Verse`) |
 | **Confirm (long press)** | Configurable (`longPressMenuFunction`) | Opens **Reader Menu** |
@@ -145,4 +147,6 @@ This document compares upstream **CrossPoint Reader `2.0.0`** (`42d58daa`) to **
 - **Hotspot defaults:** AP SSID changed from `CrossPoint-Reader` to `Ink-Bible`; mDNS hostname changed from `crosspoint` to `inkbible`.
 - **OTA updates:** `OtaUpdater.cpp` points to `scheblein/ink-bible` and looks for `ink-bible-<version>-<device>.bin`.
 - **Version & languages:** `platformio.ini` sets `version = 1.1.2` and `custom_i18n_builtin_langs = en`.
-- **CI & Releases:** Builds all FreeInk-supported targets (`x3-x4`, `x4pro`, `x4c`, `sticky`, `papermono`, `metalio_eink4`, `eego_a4`, `picco`), removed unused CrossPoint workflows (`pr-firmware-links`, `pr-formatting-check`, `release-fonts`, `release_candidate`), and added auto-release on push to `master`.
+- **CI & Releases:** CI and releases build the 10 boards in CrossPoint 2.1.0 (`x3-x4`, `sticky`, `x4pro`, `x4c`, `papermono`, `metalio_eink4`, `eego_a4`, `picco`, `onepage`, `ws397`). Releases are cut from `develop` and run on published GitHub releases; `release_candidate` builds RC firmware on demand. Removed CrossPoint workflows: `pr-firmware-links` (with its comment script and test), `pr-formatting-check`, `release-fonts`.
+- **Not exposed from 2.1.0:** Sync on Sleep, the reading-session log, and sleep-time plugin delivery (the sleep path no longer joins Wi-Fi).
+- **Rebase policy:** Removed subsystems are unwired, not deleted. Their source files stay in the tree so upstream changes rebase cleanly, and entry points such as `goToLibrary()`, `goToBrowser()`, and `goToPlugins()` redirect to the File Browser. The web server is the exception: OPDS, plugin, relay, crypto, fetch, and book-key endpoints are deleted.

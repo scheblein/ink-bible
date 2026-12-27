@@ -16,7 +16,7 @@ The complete **66-book, 1,189-chapter, 31,102-verse NET Bible** is compiled dire
     2. **Select Chapter** (`1 .. N`)
     3. **Select Verse** (`1 .. M`) — jumps directly to the exact page containing that verse.
   - Pressing **Back** inside the picker steps back (`Verse → Chapter → Book → Reading Page`).
-- **Inline Translator & Study Footnotes**: EPUB footnotes (`[1]`, `[2]`, ...) are supported via **Reader Menu → Links and Footnotes** (or by setting front **Left / Right** to `Links and Footnotes` in **Settings → Controls → Left / Right buttons**); pressing **Back** returns to your verse.
+- **Inline Translator & Study Footnotes**: EPUB footnotes (`[1]`, `[2]`, ...) are supported via **Reader Menu → Links and Footnotes** (or by setting front **Left / Right** to `Links and Footnotes` in **Settings → Controls → Front buttons → Left / Right buttons**); pressing **Back** returns to your verse.
 - **Bookmarks**: Hold **Back** to toggle a bookmark on the current page, or short-press **Back** to open your Bookmarks list and hop between saved passages.
 - **Built-in BibleProject 1-Year Reading Plan**: Open **Reader Menu → Reading Plan** to follow BibleProject's *"One Story That Leads to Jesus"* 358-day plan (Genesis – Revelation + daily Psalm). Jump straight to each day's passage or Psalm, manually check off completed days (saved to SD), and scan on-screen QR codes to watch the 228 companion BibleProject videos on your phone.
 - **Clean Typography & Layout**:

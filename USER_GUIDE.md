@@ -31,12 +31,12 @@
 | Button | Short Press | Long Press (Hold) |
 | --- | --- | --- |
 | **Side Up / Down** | Previous / Next page | Skip chapter backward / forward *(configurable in Settings → Controls)* |
-| **Front Left / Right** | Skip chapter backward / forward | Skip book backward / forward *(configurable to Page turn or Links and Footnotes in Settings → Controls)* |
+| **Front Left / Right** | Skip chapter backward / forward | Skip book backward / forward *(configurable to Page turn or Links and Footnotes in Settings → Controls → Front buttons)* |
 | **Confirm** | Open **Go to Passage** (`Book → Chapter → Verse`) — or return to Reading Plan when in Reading Plan mode | Open **Reader Menu** |
 | **Back** | Open **Bookmarks** list | Toggle bookmark on current page |
 | **Power** | Configurable *(Ignore, Sleep, Page Turn, Force Refresh, Footnotes)* | Sleep / Power off |
 
-- **Orientation:** Directional front and side buttons automatically follow screen rotation by default (**Settings → Controls → Orient Front Buttons**). `Back` and `Confirm` stay on their physical buttons.
+- **Orientation:** Directional front and side buttons automatically follow screen rotation by default (**Settings → Controls → Front buttons → Orient Front Buttons**). `Back` and `Confirm` stay on their physical buttons.
 
 ### Touch Devices (X4 Pro)
 
@@ -59,8 +59,8 @@ Press **Confirm** while reading (or open **Reader Menu → Go to Passage**) to j
 Press **Back** at any stage to step backward (`Verse → Chapter → Book → Reading Page`).
 
 ### Footnotes
-- Open **Reader Menu → Links and Footnotes** (shown when the current page has notes), set **Settings → Controls → Left / Right buttons** to **Links and Footnotes**, or tap footnote markers directly on touch devices.
-- Press **Back** (or **Power** if *Quick return from links* is enabled) to return to your verse.
+- Open **Reader Menu → Links and Footnotes** (shown when the current page has notes), set **Settings → Controls → Front buttons → Left / Right buttons** to **Links and Footnotes**, or tap footnote markers directly on touch devices.
+- Press **Back** to return to your verse. To use **Power** instead, set **Settings → Controls → Power button → Short click** to **Footnotes**.
 
 ### Bookmarks
 - **Toggle bookmark:** Hold **Back** while reading, or select **Reader Menu → Toggle Bookmark**.
@@ -107,7 +107,7 @@ Open **Reader Menu → Settings** to configure your device across five sections:
   - **Hidden Factory Reset:** Inside **Settings → System → About**, hold **Confirm** for ~1 second (or long-press the **Firmware** row on touch devices) to open a confirmation dialog that wipes `/.crosspoint` (all settings, Wi-Fi credentials, bookmarks, reading plan progress, and caches) and restarts into the first-boot Welcome screen.
 - **Display:** Sleep Screen, Sleep Timeout, Quick Resume Timeout, Refresh Frequency, Restore Light on Wake (frontlight boards), and Sunlight Fading Fix (X3/X4).
 - **Reader:** Text Settings, Manage Fonts (custom `.cpfont` files in `/fonts/`), Reader Menu Style, Customise Status Bar, and **Clear Reading Cache** (deletes pre-parsed layout caches only; keeps settings, Wi-Fi, bookmarks, and reading plan).
-- **Controls:** Left / Right buttons (`Chapter / Book`, `Page turn`, `Links and Footnotes`), Orient Front Buttons, Remap Front Buttons, Side Button Layout, Long-Press Behavior, Short Power Button, Home Button Gestures (X4 Pro), and Touch Controls.
+- **Controls:** grouped by button. **Front buttons** has Left / Right buttons (`Chapter / Book`, `Page turn`, `Links and Footnotes`), Orient Front Buttons, Remap Front Buttons, and Long-Press Behavior. **Side buttons** has Side Button Layout, orientation, and Long-Press Behavior. **Power button** has Short click and, where supported, Double click. **Home button gestures** (X4 Pro) and **Taps and gestures** (touch devices) appear on boards that have them. Tilt Page Turn (X3) stays at the top level.
 - **Connectivity:** Wi-Fi Networks, **File Transfer** (Wi-Fi hotspot `Ink-Bible` at `http://inkbible.local/`, station mode, or USB Drive on supported boards), and Bluetooth Page Turner.
 
 ---
