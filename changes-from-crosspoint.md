@@ -1,6 +1,6 @@
 # Changes from CrossPoint 2.1.0 to Ink Bible
 
-This document compares upstream **CrossPoint Reader `2.1.0`** (`67cd59b8`) to **Ink Bible** (currently `1.1.2`) on `develop`.
+This document compares upstream **CrossPoint Reader `2.1.0`** (`67cd59b8`) to **Ink Bible** (currently `1.2.0`) on `develop`.
 
 ---
 
@@ -146,7 +146,7 @@ This document compares upstream **CrossPoint Reader `2.1.0`** (`67cd59b8`) to **
 - **Branding:** Renamed UI strings, logo (`src/images/logo.svg`, `Logo120.h`), Web UI pages/titles/logs, and UDP discovery (`inkbible`) to **Ink Bible**.
 - **Hotspot defaults:** AP SSID changed from `CrossPoint-Reader` to `Ink-Bible`; mDNS hostname changed from `crosspoint` to `inkbible`.
 - **OTA updates:** `OtaUpdater.cpp` points to `scheblein/ink-bible` and looks for `ink-bible-<version>-<device>.bin`.
-- **Version & languages:** `platformio.ini` sets `version = 1.1.2` and `custom_i18n_builtin_langs = en`.
+- **Version & languages:** `platformio.ini` sets `version = 1.2.0` and `custom_i18n_builtin_langs = en`.
 - **CI & Releases:** CI and releases build the 10 boards in CrossPoint 2.1.0 (`x3-x4`, `sticky`, `x4pro`, `x4c`, `papermono`, `metalio_eink4`, `eego_a4`, `picco`, `onepage`, `ws397`). Releases are cut from `develop` and run on published GitHub releases; `release_candidate` builds RC firmware on demand. Removed CrossPoint workflows: `pr-firmware-links` (with its comment script and test), `pr-formatting-check`, `release-fonts`.
 - **Not exposed from 2.1.0:** Sync on Sleep, the reading-session log, and sleep-time plugin delivery (the sleep path no longer joins Wi-Fi).
 - **Rebase policy:** Removed subsystems are unwired, not deleted. Their source files stay in the tree so upstream changes rebase cleanly, and entry points such as `goToLibrary()`, `goToBrowser()`, and `goToPlugins()` redirect to the File Browser. The web server is the exception: OPDS, plugin, relay, crypto, fetch, and book-key endpoints are deleted.
