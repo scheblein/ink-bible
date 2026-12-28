@@ -1,7 +1,7 @@
 #include "Epub.h"
 
-#include <BitmapHelpers.h>
 #include <BibleCanon.h>
+#include <BitmapHelpers.h>
 #include <FsHelpers.h>
 #include <GifImageLayout.h>
 #include <GifLimitedWriter.h>

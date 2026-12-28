@@ -224,10 +224,10 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
   emit(SettingInfo::String(StrId::STR_OPDS_DOWNLOAD_FOLDER, &SETTINGS.opdsDownloadFolder[0],
                            sizeof(SETTINGS.opdsDownloadFolder), "opdsDownloadFolder")
            .withWebHidden());
-  emit(SettingInfo::Enum(
-           StrId::STR_OPDS_FILENAME_FORMAT, &CrossPointSettings::opdsFilenameFormat,
-           {StrId::STR_FMT_AUTHOR_TITLE, StrId::STR_FMT_TITLE_AUTHOR, StrId::STR_FMT_TITLE, StrId::STR_FMT_SERVER_FILENAME},
-           "opdsFilenameFormat")
+  emit(SettingInfo::Enum(StrId::STR_OPDS_FILENAME_FORMAT, &CrossPointSettings::opdsFilenameFormat,
+                         {StrId::STR_FMT_AUTHOR_TITLE, StrId::STR_FMT_TITLE_AUTHOR, StrId::STR_FMT_TITLE,
+                          StrId::STR_FMT_SERVER_FILENAME},
+                         "opdsFilenameFormat")
            .withWebHidden());
 
   // Frontlight quick-panel state: the swipe panel owns it on the device, and
