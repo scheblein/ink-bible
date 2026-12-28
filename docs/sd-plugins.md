@@ -1,5 +1,7 @@
 # SD-card plugins
 
+> **Ink Bible:** this feature is not exposed on the device or web UI. The source stays in the tree to keep upstream rebases small, so this page documents dormant code.
+
 CrossPoint keeps service integrations off the firmware. A plugin is a folder on
 the SD card; the firmware provides three generic, scheme-neutral surfaces that
 plugins compose. Adding or updating a plugin never requires a firmware build,

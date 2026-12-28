@@ -1,5 +1,7 @@
 # Plugin events and the book metadata sidecar
 
+> **Ink Bible:** this feature is not exposed on the device or web UI. The source stays in the tree to keep upstream rebases small, so this page documents dormant code.
+
 Two firmware surfaces that let SD plugins react to what happens on the reader
 and attach service data to books, while keeping all service knowledge out of
 the firmware. They compose with the other plugin surfaces documented in

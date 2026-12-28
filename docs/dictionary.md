@@ -1,5 +1,7 @@
 # Dictionary
 
+> **Ink Bible:** this feature is not exposed on the device or web UI. The source stays in the tree to keep upstream rebases small, so this page documents dormant code.
+
 Look up words and phrases while reading an EPUB using an offline StarDict dictionary stored on the SD card.
 
 ## Supported Format

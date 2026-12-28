@@ -1,38 +1,37 @@
 # Web Server Guide
 
 This guide explains how to use CrossPoint Reader's built-in web server for file
-transfer, device settings, Wi-Fi/OPDS management, and SD-card font management.
+transfer, device settings, Wi-Fi management, and SD-card font management.
 
 ## Overview
 
-The web server is available while the device is in **File Transfer** or
-**Calibre Wireless** mode. It can:
+The web server is available while the device is in **File Transfer** mode. It can:
 
 - Upload, download, rename, move, and delete files on the SD card
 - Create folders
 - Edit many device settings from a browser
-- Manage saved Wi-Fi networks and OPDS servers
+- Manage saved Wi-Fi networks
 - Upload and delete SD-card font families
-- Accept WebDAV clients and Calibre wireless uploads
+- Accept WebDAV clients
 
 The server does not require authentication. Use it only on trusted private
 networks or in hotspot mode when you control who is connected.
 
 ## Starting File Transfer
 
-1. From the Home screen, select **File Transfer**.
+1. Open **Settings → Connectivity → File Transfer**.
 2. Choose one of the available modes:
 
 | Mode | Use when |
 |------|----------|
 | **Join Network** | You want the reader to join an existing Wi-Fi network. |
-| **Calibre Wireless** | You want to receive books from the CrossPoint Calibre plugin workflow. |
 | **Create Hotspot** | You want the reader to create its own open Wi-Fi network. |
+| **USB Drive** | (Boards with USB mass storage) You want to use the SD card as a USB drive. |
 
 ## Join Network Mode
 
 1. Select **Join Network**.
-2. If you have saved Wi-Fi credentials, CrossPoint first tries the last
+2. If you have saved Wi-Fi credentials, Ink Bible first tries the last
    connected network, then other visible saved networks in signal-strength
    order. Press **Back** to cancel or **Confirm** to stop auto-connect and show
    the network list.
@@ -67,19 +66,9 @@ Ink-Bible
 The reader displays one QR code for joining the hotspot and another QR code for
 opening the web interface.
 
-## Calibre Wireless Mode
-
-Calibre Wireless starts the same web server in station mode, then displays setup
-instructions and upload progress on the reader. Use this mode with the
-CrossPoint Calibre plugin or other clients that speak the documented WebSocket
-upload protocol.
-
-For Calibre OPDS browsing, add `/opds` to the catalog URL when configuring an
-OPDS server.
-
 ## Web Interface
 
-The browser UI has five primary pages.
+The browser UI has four primary pages.
 
 ### Home
 
@@ -108,10 +97,7 @@ cache is cleared so stale metadata is not reused.
 ### Settings
 
 The Settings page exposes many firmware settings in the browser. It also has
-cards for:
-
-- Saved Wi-Fi networks
-- OPDS servers, with the download folder and filename format below the server list
+a card for saved Wi-Fi networks.
 
 Brightness and the frontlight switch appear in a Frontlight card only on
 boards that have a frontlight.
@@ -130,19 +116,13 @@ font magic bytes before accepting the upload.
 Installed fonts appear in **Settings > Reader > Font Family** after the font
 registry refreshes.
 
-On devices with external RAM enabled in CrossPoint, you can use TTF/OTF/TTC
+On devices with external RAM, you can use TTF/OTF/TTC
 fonts directly.
 Copy them into `/fonts/` or `/.fonts/` on the SD card. The Fonts page and
 `/api/fonts/upload` accept `.ttf` and `.otf` files but not `.ttc`. See the
 [SD card font guide](./sd-card-fonts.md) for the direct font folder layout.
 To remove a loose direct font, delete its file from the SD card. The Fonts page
 can delete a family stored in a subfolder.
-
-### Plugins
-
-The Plugins page shows the web settings cards of installed SD-card plugins.
-Its navigation link appears only while **Settings > Connectivity > Plugins** is
-enabled on the device. See [SD-card plugins](./sd-plugins.md).
 
 ## Command Line Use
 
@@ -157,13 +137,13 @@ Endpoint details are documented in [webserver-endpoints.md](./webserver-endpoint
 - The WebSocket upload server runs on port 81.
 - There is no authentication.
 - Anyone on the same network can access the web interface while it is running.
-- The server stops when you exit File Transfer or Calibre Wireless mode.
+- The server stops when you exit File Transfer mode.
 - Hotspot mode creates an open network for connectivity fallback; disconnect when done.
 
 ## Tips
 
 1. Use **Create Hotspot** when no trusted network is available.
-2. Prefer `crosspoint.local` when available, but keep the displayed IP address as a fallback.
+2. Prefer `inkbible.local` when available, but keep the displayed IP address as a fallback.
 3. Move closer to the router if upload progress stalls in Join Network mode.
 4. Upload custom fonts through the Fonts page or copy them to `/.fonts/` or `/fonts/` on the SD card.
 5. Exit File Transfer mode when finished to conserve battery.

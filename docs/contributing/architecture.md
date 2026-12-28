@@ -168,7 +168,6 @@ Modes:
 
 - STA: join existing Wi-Fi network
 - AP: create hotspot
-- Calibre Wireless: STA flow specialized for Calibre plugin uploads
 
 Server behavior:
 
@@ -177,7 +176,7 @@ Server behavior:
 - WebDAV handler on the HTTP server
 - UDP discovery listener for upload clients
 - file operations backed by SD storage
-- browser APIs for file management, settings, fonts, OPDS servers, and saved Wi-Fi networks
+- browser APIs for file management, settings, fonts, and saved Wi-Fi networks
 - activity requests faster loop responsiveness while server is running
 
 Endpoint reference: `docs/webserver-endpoints.md`.
