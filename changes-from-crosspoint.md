@@ -23,6 +23,7 @@ This document compares upstream **CrossPoint Reader `2.1.0`** (`67cd59b8`) to **
 | --- | --- | --- |
 | Passage / Chapter navigation | **Select Chapter** | Renamed to **Go to Passage** (opens 3-stage `Book → Chapter → Verse` picker for canonical Bibles) |
 | **Reading Plan** | — | **Added** (built-in BibleProject *"One Story That Leads to Jesus"* 358-day plan with daily Psalm, manual check-off, and QR codes for 228 companion videos) |
+| Progress line (`Chapter: x/y pages \| Book: z%`) | Shown at the top of the menu | **Removed** |
 | **Footnotes** | Shown when page has footnotes | Kept |
 | **Toggle Bookmark** / **Bookmarks** | Kept | Kept |
 | **Create Clipping** / **View Clippings** | Kept | **Removed** (also unlinked from touch long-press, Home/Power button shortcuts, and Bluetooth remote mappings) |
