@@ -93,7 +93,7 @@ This document compares upstream **CrossPoint Reader `2.1.0`** (`67cd59b8`) to **
 - **Hidden (device & web):** **Back short press to File Browser** (`backShortToFileBrowser`)
 - **Trimmed Home Button actions (`HomeButtonSettingsActivity`):** Removed `KOReader Sync`, `Dictionary`, and `Create Clipping` from Tap / Double Tap / Long Press choices; relabeled `Home` to **Bible / Passage** (opens Passage Picker in the reader and returns to the Bible from other screens).
 - **Trimmed Short Power Button actions:** Removed `KOReader Sync` and `Create Clipping`.
-- **Kept (2.1.0 groups):** **Front buttons** (Left / Right buttons, follow orientation, remap, long-press behavior), **Side buttons** (layout, follow orientation, long-press behavior), **Power button** (Short click; Double click where supported, defaulting to Frontlight on X4 Pro and EEGO A4), **Home button gestures** (boards with a Home key), **Taps and gestures** (touch boards), Tilt Page Turn
+- **Kept (2.1.0 groups):** **Front buttons** (Left / Right buttons, follow orientation, remap, long-press behavior), **Side buttons** (layout, follow orientation, long-press behavior), **Power button** (Short click; Double click where supported, defaulting to Frontlight on X4 Pro and EEGO A4 and to **Force refresh** elsewhere, where upstream defaults to Ignore), **Home button gestures** (boards with a Home key), **Taps and gestures** (touch boards), Tilt Page Turn
 
 #### Library (removed section)
 - **Hidden (device & web):** **Use Library Metadata**, **Hide New Files in Recent**, **Remove Read Books from Recents**, **Move Finished Books to Read Folder**

@@ -22,7 +22,7 @@ in either group changes the same setting.
 **Double click** offers the same actions as **Short click**, plus **Frontlight**
 to toggle the light on devices that have one. It is not offered where the power
 button is also Confirm. It defaults to Frontlight on X4 Pro and EEGO A4 and to
-Ignore elsewhere. With a double-click action enabled, a single
+Force refresh elsewhere. With a double-click action enabled, a single
 click waits up to half a second before its action runs. A double click runs only
 its assigned action. Set Double click to **Ignore** to remove this wait.
 Reader actions such as page turn and footnotes apply while reading. Sleep,

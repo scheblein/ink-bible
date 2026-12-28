@@ -34,7 +34,7 @@
 | **Front Left / Right** | Skip chapter backward / forward | Skip book backward / forward *(configurable to Page turn or Links and Footnotes in Settings → Controls → Front buttons)* |
 | **Confirm** | Open **Go to Passage** (`Book → Chapter → Verse`) — or return to Reading Plan when in Reading Plan mode | Open **Reader Menu** |
 | **Back** | Open **Bookmarks** list | Toggle bookmark on current page |
-| **Power** | Configurable *(Ignore, Sleep, Page Turn, Force Refresh, Footnotes)* | Sleep / Power off |
+| **Power** | Configurable *(Ignore, Sleep, Page Turn, Force Refresh, Footnotes)*; **double click** forces a screen refresh by default | Sleep / Power off |
 
 - **Orientation:** Directional front and side buttons automatically follow screen rotation by default (**Settings → Controls → Front buttons → Orient Front Buttons**). `Back` and `Confirm` stay on their physical buttons.
 

@@ -472,10 +472,10 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
   static bool hasPowerDoubleClick() {
     return BoardConfig::ACTIVE.inputStyle != BoardConfig::InputStyle::DigitalConfirmPowerHold;
   }
-  // Frontlight toggle where it shipped enabled; off elsewhere, so a single
-  // click has no double-click wait unless the user picks an action.
+  // Frontlight toggle where it shipped enabled; Force refresh elsewhere. Set it
+  // to Ignore to remove the single-click wait.
   static uint8_t defaultDoublePwrBtn() {
-    return (BoardConfig::isX4Pro() || BoardConfig::isEegoA4()) ? PWR_FRONTLIGHT : IGNORE;
+    return (BoardConfig::isX4Pro() || BoardConfig::isEegoA4()) ? PWR_FRONTLIGHT : FORCE_REFRESH;
   }
   uint16_t getPowerButtonDuration() const {
     if (shortPwrBtn == CrossPointSettings::SHORT_PWRBTN::SLEEP) return 10;
