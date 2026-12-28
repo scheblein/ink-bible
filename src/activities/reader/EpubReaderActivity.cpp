@@ -3579,7 +3579,8 @@ void EpubReaderActivity::restoreSavedPosition() {
 void EpubReaderActivity::prepareForSleep() {
   ReaderActivity::prepareForSleep();
   if (!epub || !KOREADER_STORE.getSyncOnSleep() || !KOREADER_STORE.hasCredentials()) return;
-  // Sync On Sleep runs after this activity is gone, so hand over the position now.
+  // Ink Bible never loads a sync account, so this returns early. Upstream runs Sync On Sleep
+  // after this activity is gone, so it hands over the position now.
   // ActivityManager already holds the render lock here; taking it again would deadlock.
   CrossPointPosition position = getCurrentPosition();
   if (isAtEndOfBook() && epub->getSpineItemsCount() > 0) {
